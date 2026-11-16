@@ -53,3 +53,42 @@ data/
 Use JPG or PNG images. The folder names and labels must be correct. Keep frames from the same source video in only one split (train OR validation), not both, to reduce data leakage. Use a balanced, legally obtained dataset and follow its licence and privacy conditions. Do not use private videos or faces without appropriate permission.
 
 The training script checks the class order produced by `ImageFolder`: `fake = 0` and `real = 1`. The inference code uses class index `0` as the fake probability. Do not rename these folders unless you also update the mapping in both `train_model.py` and `detector.py`. Keep frames from the same original video in only one split (train OR validation), not both, to reduce data leakage.
+## 5. Train the model
+
+After the dataset folders are populated and the class mapping is confirmed:
+
+```powershell
+python train_model.py --epochs 5 --batch-size 16 --pretrained
+```
+
+`--pretrained` starts from ImageNet weights and may download them. Omit it to initialise from random weights (usually much harder to train well). Training time depends on your computer and dataset. The best validation checkpoint is saved to:
+
+```text
+model/deepfake_efficientnet_b0.pth
+```
+
+Restart `python app.py` after training so the server loads the checkpoint.
+
+## 6. How the prototype analyses a video
+
+1. OpenCV samples up to 30 frames at approximately one frame per second.
+2. A Haar cascade detects candidate frontal faces in the sampled frames.
+3. EfficientNet-B0 classifies each detected face crop.
+4. The app averages crop-level fake probabilities and shows an overall estimate with analysis counts.
+
+This is a baseline prototype. Haar cascades can miss profiles, occluded faces, or small faces. Simple averaging can hide short manipulation segments. Robust deepfake detection requires careful dataset selection, video-level evaluation, temporal modelling, calibration, and testing across unseen generators and compression conditions.
+
+## 7. Project folders
+
+```text
+app.py                 Flask routes and upload handling
+detector.py            OpenCV frame sampling and PyTorch inference
+train_model.py         Model training script
+templates/index.html   Website layout
+static/style.css       Website styling
+static/app.js          Upload and results interactions
+model/                 Trained checkpoint goes here
+data/                  Dataset goes here
+uploads/               Temporary uploads (removed after each request)
+```
+
