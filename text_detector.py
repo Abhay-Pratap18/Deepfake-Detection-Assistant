@@ -65,3 +65,36 @@ class TextAnalysisResult:
     summary_report: str
 
 
+def _clean_and_split_sentences(text: str) -> list[str]:
+    raw_sents = re.split(r"(?<=[.!?])\s+", text.strip())
+    # Filter empty or extremely short fragments
+    return [s.strip() for s in raw_sents if len(s.strip()) > 6]
+
+
+def _count_words(text: str) -> int:
+    return len(re.findall(r"\b[A-Za-z0-9'-]+\b", text))
+
+
+def _compute_ttr(text: str) -> float:
+    words = [w.lower() for w in re.findall(r"\b[A-Za-z0-9'-]+\b", text)]
+    if not words:
+        return 0.0
+    return len(set(words)) / len(words)
+
+
+def _compute_burstiness(sentence_word_counts: list[int]) -> float:
+    """
+    Computes normalized standard deviation of sentence lengths.
+    Human text typically exhibits high variance (bursty: some short, some long sentences).
+    AI text is notably uniform.
+    """
+    if len(sentence_word_counts) < 2:
+        return 0.0
+    mean = statistics.mean(sentence_word_counts)
+    if mean == 0:
+        return 0.0
+    stdev = statistics.stdev(sentence_word_counts)
+    # Coefficient of variation (CV)
+    return round(stdev / mean, 3)
+
+
