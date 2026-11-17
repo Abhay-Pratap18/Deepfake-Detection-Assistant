@@ -102,3 +102,82 @@ def delete_analysis(aid: str) -> bool:
     return cursor.rowcount > 0
 
 
+def get_stats() -> dict[str, Any]:
+    """
+    Calculate real database analytics for the dashboard and charts.
+    Does not invent fake numbers.
+    """
+    with _get_connection() as conn:
+        total = conn.execute("SELECT COUNT(*) FROM analyses").fetchone()[0]
+        text_count = conn.execute("SELECT COUNT(*) FROM analyses WHERE type = 'text'").fetchone()[0]
+        video_count = conn.execute("SELECT COUNT(*) FROM analyses WHERE type = 'video'").fetchone()[0]
+        image_count = conn.execute("SELECT COUNT(*) FROM analyses WHERE type = 'image'").fetchone()[0]
+
+        # Video classification breakdown
+        video_fake = conn.execute(
+            """
+            SELECT COUNT(*) FROM analyses 
+            WHERE type = 'video' AND (prediction LIKE '%Manipulated%' OR prediction LIKE '%Fake%')
+            """
+        ).fetchone()[0]
+        video_real = conn.execute(
+            """
+            SELECT COUNT(*) FROM analyses 
+            WHERE type = 'video' AND prediction LIKE '%Real%'
+            """
+        ).fetchone()[0]
+
+        # Text classification breakdown
+        text_ai = conn.execute(
+            """
+            SELECT COUNT(*) FROM analyses 
+            WHERE type = 'text' AND prediction LIKE '%AI%'
+            """
+        ).fetchone()[0]
+        text_human = conn.execute(
+            """
+            SELECT COUNT(*) FROM analyses 
+            WHERE type = 'text' AND prediction LIKE '%Human%'
+            """
+        ).fetchone()[0]
+
+        # Image classification breakdown
+        image_fake = conn.execute(
+            """
+            SELECT COUNT(*) FROM analyses 
+            WHERE type = 'image' AND (prediction LIKE '%Manipulated%' OR prediction LIKE '%Fake%')
+            """
+        ).fetchone()[0]
+        image_real = conn.execute(
+            """
+            SELECT COUNT(*) FROM analyses 
+            WHERE type = 'image' AND prediction LIKE '%Real%'
+            """
+        ).fetchone()[0]
+
+        recent = conn.execute(
+            """
+            SELECT id, type, input_name, prediction, score, created_at 
+            FROM analyses 
+            ORDER BY created_at DESC 
+            LIMIT 10
+            """
+        ).fetchall()
+
+    return {
+        "total": total,
+        "text": text_count,
+        "video": video_count,
+        "image": image_count,
+        "video_fake": video_fake,
+        "video_real": video_real,
+        "text_ai": text_ai,
+        "text_human": text_human,
+        "image_fake": image_fake,
+        "image_real": image_real,
+        "recent": [dict(r) for r in recent],
+    }
+
+
+# Automatically ensure tables exist on module load
+init_db()
