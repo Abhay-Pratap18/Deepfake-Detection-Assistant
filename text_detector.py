@@ -98,3 +98,41 @@ def _compute_burstiness(sentence_word_counts: list[int]) -> float:
     return round(stdev / mean, 3)
 
 
+def _evaluate_sentence(sentence: str, avg_len: float) -> SentenceAnalysis:
+    wc = _count_words(sentence)
+    flags: list[str] = []
+    score = 0.25  # baseline neutral prior
+
+    # 1. Check length deviation from mean
+    diff = abs(wc - avg_len)
+    if diff <= 2.5 and 14 <= wc <= 28:
+        score += 0.20
+        flags.append("Statistically uniform length")
+
+    # 2. Pattern scan for common LLM tropes
+    for pattern, label in COMMON_AI_PATTERNS:
+        if re.search(pattern, sentence, re.IGNORECASE):
+            score += 0.22
+            flags.append(label)
+
+    # 3. Check for contractions in longer sentences
+    # Humans use contractions frequently in informal or semi-formal text
+    contractions = re.findall(r"\b\w+'[a-z]{1,2}\b", sentence, re.IGNORECASE)
+    if wc >= 18 and not contractions:
+        score += 0.08
+
+    # 4. Extreme long sentences or conversational quirks reduce AI score
+    if wc < 6 or wc > 45:
+        score -= 0.15
+
+    score = max(0.05, min(0.95, score))
+    is_suspicious = score >= 0.55
+
+    return SentenceAnalysis(
+        text=sentence,
+        word_count=wc,
+        ai_score=round(score, 3),
+        is_suspicious=is_suspicious,
+        flags=flags,
+    )
+
