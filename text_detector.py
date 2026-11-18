@@ -136,3 +136,106 @@ def _evaluate_sentence(sentence: str, avg_len: float) -> SentenceAnalysis:
         flags=flags,
     )
 
+
+def analyse_text(text: str) -> TextAnalysisResult:
+    """Run multi-feature stylometric evaluation."""
+    warnings = [
+        "AI text detection is probabilistic. Models can produce false positives on formal, technical, or non-native writing.",
+        "Short snippets (< 60 words) do not provide sufficient statistical power for reliable linguistic analysis.",
+        "This tool is intended for screening assistance and does not prove authorship.",
+    ]
+
+    text = text.strip()
+    sentences = _clean_and_split_sentences(text)
+    total_words = _count_words(text)
+    sent_count = len(sentences)
+
+    if total_words < 20 or sent_count == 0:
+        return TextAnalysisResult(
+            ai_probability=0.0,
+            human_probability=0.0,
+            classification="Inconclusive",
+            confidence_level="Low",
+            word_count=total_words,
+            sentence_count=sent_count,
+            avg_sentence_length=0.0,
+            burstiness_score=0.0,
+            lexical_diversity=0.0,
+            sentences=[],
+            model_status=MODEL_STATUS,
+            warnings=[*warnings, "Input text is too brief to analyze."],
+            summary_report="Text is too brief for statistical evaluation.",
+        )
+
+    lengths = [_count_words(s) for s in sentences]
+    avg_len = round(statistics.mean(lengths), 1)
+    burstiness = _compute_burstiness(lengths)
+    ttr = round(_compute_ttr(text), 3)
+
+    if total_words < 60:
+        warnings.append("Sample contains fewer than 60 words. Predictions have low statistical reliability.")
+
+    # Evaluate individual sentences
+    sent_analyses = [_evaluate_sentence(s, avg_len) for s in sentences]
+
+    # Aggregated metrics:
+    # 1. Burstiness component: AI has low burstiness (CV < 0.35)
+    # Human text often has CV >= 0.50
+    if burstiness < 0.28:
+        burst_ai_factor = 0.85
+    elif burstiness < 0.42:
+        burst_ai_factor = 0.55
+    else:
+        burst_ai_factor = 0.25
+
+    # 2. Vocabulary repetition (TTR):
+    # LLMs frequently repeat academic vocabulary while human prose varies
+    if ttr < 0.50:
+        ttr_ai_factor = 0.70
+    elif ttr < 0.65:
+        ttr_ai_factor = 0.48
+    else:
+        ttr_ai_factor = 0.30
+
+    # 3. Sentence heuristics aggregate
+    sent_avg = statistics.mean([s.ai_score for s in sent_analyses])
+
+    # Combined composite probability:
+    composite_ai = (burst_ai_factor * 0.35) + (ttr_ai_factor * 0.25) + (sent_avg * 0.40)
+    composite_ai = max(0.04, min(0.96, composite_ai))
+
+    ai_pct = round(composite_ai * 100.0, 1)
+    human_pct = round((1.0 - composite_ai) * 100.0, 1)
+
+    # Classification
+    if 44.0 <= ai_pct <= 56.0 or total_words < 40:
+        classification = "Inconclusive"
+        conf_level = "Low"
+    elif ai_pct > 56.0:
+        classification = "Likely AI-generated"
+        conf_level = "Substantial" if ai_pct > 75 else "Moderate"
+    else:
+        classification = "Likely Human-written"
+        conf_level = "Substantial" if human_pct > 75 else "Moderate"
+
+    summary = (
+        f"Input contains {total_words} words across {sent_count} sentences. "
+        f"Average sentence length is {avg_len} words with a burstiness index of {burstiness} "
+        f"and lexical diversity (TTR) of {ttr}."
+    )
+
+    return TextAnalysisResult(
+        ai_probability=ai_pct,
+        human_probability=human_pct,
+        classification=classification,
+        confidence_level=conf_level,
+        word_count=total_words,
+        sentence_count=sent_count,
+        avg_sentence_length=avg_len,
+        burstiness_score=burstiness,
+        lexical_diversity=ttr,
+        sentences=sent_analyses,
+        model_status=MODEL_STATUS,
+        warnings=warnings,
+        summary_report=summary,
+    )
