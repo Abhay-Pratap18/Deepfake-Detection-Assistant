@@ -72,3 +72,45 @@ class RealFakeFaceDataset(Dataset):
         return tensor, label
 
 
+def evaluate(
+    model: nn.Module,
+    dataloader: DataLoader,
+    device: torch.device,
+    criterion: nn.Module,
+) -> dict[str, Any]:
+    model.eval()
+    total_loss = 0.0
+    y_true: list[int] = []
+    y_pred: list[int] = []
+
+    with torch.inference_mode():
+        for images, labels in dataloader:
+            images, labels = images.to(device), labels.to(device)
+            logits = model(images)
+            loss = criterion(logits, labels)
+            total_loss += loss.item() * labels.size(0)
+
+            preds = logits.argmax(dim=1).cpu().tolist()
+            y_pred.extend(preds)
+            y_true.extend(labels.cpu().tolist())
+
+    n_samples = max(1, len(y_true))
+    avg_loss = total_loss / n_samples
+    acc = accuracy_score(y_true, y_pred) * 100.0
+    prec = precision_score(y_true, y_pred, pos_label=1, zero_division=0) * 100.0
+    rec = recall_score(y_true, y_pred, pos_label=1, zero_division=0) * 100.0
+    f1 = f1_score(y_true, y_pred, pos_label=1, zero_division=0) * 100.0
+    cm = confusion_matrix(y_true, y_pred, labels=[0, 1])
+
+    return {
+        "loss": avg_loss,
+        "accuracy": acc,
+        "precision": prec,
+        "recall": rec,
+        "f1": f1,
+        "confusion_matrix": cm,
+        "y_true": y_true,
+        "y_pred": y_pred,
+    }
+
+
