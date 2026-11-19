@@ -114,3 +114,88 @@ def evaluate(
     }
 
 
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Train the Genuine Deepfake Detection Assistant EfficientNet-B0 Model."
+    )
+    parser.add_argument("--epochs", type=int, default=5, help="Number of training epochs")
+    parser.add_argument("--batch-size", type=int, default=16, help="Batch size for training/eval")
+    parser.add_argument("--lr", type=float, default=2e-4, help="Learning rate for AdamW")
+    parser.add_argument(
+        "--pretrained",
+        action="store_true",
+        default=True,
+        help="Use ImageNet pretrained initialization for backbone feature extraction",
+    )
+    args = parser.parse_args()
+
+    train_dir = DATA_DIR / "train"
+    val_dir = DATA_DIR / "val"
+    MODELS_DIR.mkdir(parents=True, exist_ok=True)
+    LEGACY_MODEL_DIR.mkdir(parents=True, exist_ok=True)
+
+    required_dirs = [train_dir / "real", train_dir / "fake", val_dir / "real", val_dir / "fake"]
+    missing = [str(p) for p in required_dirs if not p.is_dir() or not any(p.glob("*.jp*g"))]
+    if missing:
+        print("[ERROR] Dataset folders are empty or missing image files:")
+        for m in missing:
+            print(f"  - {m}")
+        print("Run `python prepare_dataset.py` to populate training and validation datasets.")
+        sys.exit(1)
+
+    # Standard ImageNet preprocessing matching EfficientNet requirements
+    train_transform = transforms.Compose([
+        transforms.Resize((224, 224)),
+        transforms.RandomHorizontalFlip(p=0.5),
+        transforms.ColorJitter(brightness=0.10, contrast=0.10, saturation=0.05),
+        transforms.ToTensor(),
+        transforms.Normalize(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225)),
+    ])
+    val_transform = transforms.Compose([
+        transforms.Resize((224, 224)),
+        transforms.ToTensor(),
+        transforms.Normalize(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225)),
+    ])
+
+    train_data = RealFakeFaceDataset(train_dir, transform=train_transform)
+    val_data = RealFakeFaceDataset(val_dir, transform=val_transform)
+
+    print("=" * 70)
+    print("  Deepfake Detection Assistant — EfficientNet-B0 Model Training")
+    print("=" * 70)
+    print(f"  Class Mapping: 0 = REAL, 1 = FAKE")
+    print(f"  Training samples:   {len(train_data)} ({len([s for s in train_data.samples if s[1]==0])} real, {len([s for s in train_data.samples if s[1]==1])} fake)")
+    print(f"  Validation samples: {len(val_data)} ({len([s for s in val_data.samples if s[1]==0])} real, {len([s for s in val_data.samples if s[1]==1])} fake)")
+    print(f"  Epochs: {args.epochs} | Batch size: {args.batch_size} | Learning rate: {args.lr}")
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    print(f"  Compute device: {device}")
+
+    train_loader = DataLoader(train_data, batch_size=args.batch_size, shuffle=True, num_workers=0)
+    val_loader = DataLoader(val_data, batch_size=args.batch_size, shuffle=False, num_workers=0)
+
+    # Initialize EfficientNet-B0
+    weights = EfficientNet_B0_Weights.DEFAULT if args.pretrained else None
+    model = efficientnet_b0(weights=weights)
+
+    # Replace classifier: 2 output classes [Class 0: REAL, Class 1: FAKE]
+    in_features = model.classifier[1].in_features
+    model.classifier[1] = nn.Linear(in_features, 2)
+    model.to(device)
+
+    # Fine-tune classifier and top layers
+    # Freeze bottom convolutional blocks to train efficiently and avoid overfitting
+    for param in model.features[:6].parameters():
+        param.requires_grad = False
+    for param in model.features[6:].parameters():
+        param.requires_grad = True
+    for param in model.classifier.parameters():
+        param.requires_grad = True
+
+    criterion = nn.CrossEntropyLoss()
+    optimizer = torch.optim.AdamW(
+        filter(lambda p: p.requires_grad, model.parameters()),
+        lr=args.lr,
+        weight_decay=1e-4,
+    )
+
