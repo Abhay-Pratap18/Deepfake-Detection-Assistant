@@ -85,3 +85,107 @@ class AIGeneratedDataset(Dataset):
         return tensor, label
 
 
+def evaluate(
+    model: nn.Module,
+    dataloader: DataLoader,
+    device: torch.device,
+    criterion: nn.Module,
+) -> dict[str, Any]:
+    model.eval()
+    total_loss = 0.0
+    y_true: list[int] = []
+    y_pred: list[int] = []
+
+    with torch.inference_mode():
+        for images, labels in dataloader:
+            images, labels = images.to(device), labels.to(device)
+            logits = model(images)
+            loss = criterion(logits, labels)
+            total_loss += loss.item() * labels.size(0)
+
+            preds = logits.argmax(dim=1).cpu().tolist()
+            y_pred.extend(preds)
+            y_true.extend(labels.cpu().tolist())
+
+    n_samples = max(1, len(y_true))
+    avg_loss = total_loss / n_samples
+    acc = accuracy_score(y_true, y_pred) * 100.0
+    prec = precision_score(y_true, y_pred, pos_label=1, zero_division=0) * 100.0
+    rec = recall_score(y_true, y_pred, pos_label=1, zero_division=0) * 100.0
+    f1 = f1_score(y_true, y_pred, pos_label=1, zero_division=0) * 100.0
+    cm = confusion_matrix(y_true, y_pred, labels=[0, 1])
+
+    return {
+        "loss": avg_loss,
+        "accuracy": acc,
+        "precision": prec,
+        "recall": rec,
+        "f1": f1,
+        "confusion_matrix": cm,
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Train AI-Generated vs Real Image Detector.")
+    parser.add_argument("--epochs", type=int, default=5)
+    parser.add_argument("--batch-size", type=int, default=16)
+    parser.add_argument("--lr", type=float, default=2e-4)
+    args = parser.parse_args()
+
+    train_dir = DATA_DIR / "train"
+    val_dir = DATA_DIR / "val"
+    MODELS_DIR.mkdir(parents=True, exist_ok=True)
+
+    train_transform = transforms.Compose([
+        transforms.Resize((224, 224)),
+        transforms.RandomHorizontalFlip(p=0.5),
+        transforms.ColorJitter(brightness=0.10, contrast=0.10, saturation=0.05),
+        transforms.ToTensor(),
+        transforms.Normalize(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225)),
+    ])
+    val_transform = transforms.Compose([
+        transforms.Resize((224, 224)),
+        transforms.ToTensor(),
+        transforms.Normalize(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225)),
+    ])
+
+    train_data = AIGeneratedDataset(train_dir, transform=train_transform)
+    val_data = AIGeneratedDataset(val_dir, transform=val_transform)
+
+    print("=" * 70)
+    print("  AI-Generated vs Real Image Detector — Training Pipeline")
+    print("=" * 70)
+    print(f"  Class 0 = REAL, Class 1 = AI-GENERATED")
+    print(f"  Training samples:   {len(train_data)}")
+    print(f"  Validation samples: {len(val_data)}")
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    print(f"  Compute device: {device}")
+
+    train_loader = DataLoader(train_data, batch_size=args.batch_size, shuffle=True, num_workers=0)
+    val_loader = DataLoader(val_data, batch_size=args.batch_size, shuffle=False, num_workers=0)
+
+    model = efficientnet_b0(weights=EfficientNet_B0_Weights.DEFAULT)
+    in_features = model.classifier[1].in_features
+    model.classifier[1] = nn.Linear(in_features, 2)
+    model.to(device)
+
+    # Freeze lower blocks, train higher semantic blocks & classifier head
+    for param in model.features[:6].parameters():
+        param.requires_grad = False
+    for param in model.features[6:].parameters():
+        param.requires_grad = True
+    for param in model.classifier.parameters():
+        param.requires_grad = True
+
+    criterion = nn.CrossEntropyLoss()
+    optimizer = torch.optim.AdamW(
+        filter(lambda p: p.requires_grad, model.parameters()),
+        lr=args.lr,
+        weight_decay=1e-4,
+    )
+
+    best_val_f1 = -1.0
+    best_metrics: dict[str, Any] = {}
+    checkpoint_path = MODELS_DIR / "ai_generated_image_detector.pth"
+
