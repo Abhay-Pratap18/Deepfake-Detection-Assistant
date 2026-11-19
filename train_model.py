@@ -199,3 +199,84 @@ def main() -> None:
         weight_decay=1e-4,
     )
 
+    best_val_f1 = -1.0
+    best_metrics: dict[str, Any] = {}
+    best_checkpoint_path = MODELS_DIR / "deepfake_efficientnet_b0.pth"
+
+    print("\nStarting genuine model training...")
+    print("-" * 70)
+
+    for epoch in range(1, args.epochs + 1):
+        model.train()
+        train_loss_total = 0.0
+        train_correct = 0
+        train_seen = 0
+
+        for images, labels in train_loader:
+            images, labels = images.to(device), labels.to(device)
+            optimizer.zero_grad(set_to_none=True)
+            logits = model(images)
+            loss = criterion(logits, labels)
+            loss.backward()
+            optimizer.step()
+
+            train_loss_total += loss.item() * labels.size(0)
+            train_correct += (logits.argmax(dim=1) == labels).sum().item()
+            train_seen += labels.size(0)
+
+        train_loss = train_loss_total / max(1, train_seen)
+        train_acc = (train_correct / max(1, train_seen)) * 100.0
+
+        # Run validation
+        val_metrics = evaluate(model, val_loader, device, criterion)
+
+        cm = val_metrics["confusion_matrix"]
+        tn, fp, fn, tp = cm[0, 0], cm[0, 1], cm[1, 0], cm[1, 1]
+
+        print(
+            f"Epoch {epoch:02d}/{args.epochs:02d} | "
+            f"Train Loss: {train_loss:.4f} | Train Acc: {train_acc:.2f}% | "
+            f"Val Loss: {val_metrics['loss']:.4f} | Val Acc: {val_metrics['accuracy']:.2f}% | "
+            f"Precision: {val_metrics['precision']:.2f}% | Recall: {val_metrics['recall']:.2f}% | "
+            f"F1: {val_metrics['f1']:.2f}%"
+        )
+        print(f"         Confusion Matrix -> [TN(Real): {tn}, FP(Real as Fake): {fp}] | [FN(Fake as Real): {fn}, TP(Fake): {tp}]")
+
+        # Save best model based on F1-score (or accuracy)
+        if val_metrics["f1"] > best_val_f1 or (val_metrics["f1"] == best_val_f1 and val_metrics["accuracy"] >= best_metrics.get("accuracy", 0)):
+            best_val_f1 = val_metrics["f1"]
+            best_metrics = val_metrics
+
+            checkpoint_payload = {
+                "model_state_dict": model.state_dict(),
+                "class_to_idx": CLASS_TO_IDX,
+                "idx_to_class": IDX_TO_CLASS,
+                "architecture": "efficientnet_b0",
+                "input_size": 224,
+                "epoch": epoch,
+                "val_accuracy": val_metrics["accuracy"],
+                "val_precision": val_metrics["precision"],
+                "val_recall": val_metrics["recall"],
+                "val_f1": val_metrics["f1"],
+                "confusion_matrix": cm.tolist(),
+            }
+            torch.save(checkpoint_payload, best_checkpoint_path)
+            # Also keep legacy model/ directory in sync
+            shutil.copy2(best_checkpoint_path, LEGACY_MODEL_DIR / "deepfake_efficientnet_b0.pth")
+            print(f"  --> Saved new best checkpoint to {best_checkpoint_path.name} (Val F1: {best_val_f1:.2f}%)")
+
+    print("\n" + "=" * 70)
+    print("TRAINING & VALIDATION COMPLETE")
+    print("=" * 70)
+    print(f"Best Validation Accuracy:  {best_metrics.get('accuracy', 0.0):.2f}%")
+    print(f"Best Validation Precision: {best_metrics.get('precision', 0.0):.2f}%")
+    print(f"Best Validation Recall:    {best_metrics.get('recall', 0.0):.2f}%")
+    print(f"Best Validation F1-Score:  {best_metrics.get('f1', 0.0):.2f}%")
+    print(f"Best Confusion Matrix:\n{best_metrics.get('confusion_matrix')}")
+    print(f"Saved Checkpoint: {best_checkpoint_path}")
+    print(f"Legacy Mirror:    {LEGACY_MODEL_DIR / 'deepfake_efficientnet_b0.pth'}")
+    print("=" * 70)
+
+
+if __name__ == "__main__":
+    main()
