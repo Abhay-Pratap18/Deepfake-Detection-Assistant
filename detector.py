@@ -111,3 +111,33 @@ class DeepfakeDetector:
     def is_ready(self) -> bool:
         return self.model is not None
 
+    def _find_face_crops(self, frame: np.ndarray) -> list[np.ndarray]:
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        faces = self.face_detector.detectMultiScale(
+            gray, scaleFactor=1.1, minNeighbors=5, minSize=(60, 60)
+        )
+        crops: list[np.ndarray] = []
+        height, width = frame.shape[:2]
+        for x, y, w, h in faces:
+            mx, my = int(w * 0.12), int(h * 0.12)
+            x1, y1 = max(0, x - mx), max(0, y - my)
+            x2, y2 = min(width, x + w + mx), min(height, y + h + my)
+            crop = frame[y1:y2, x1:x2]
+            if crop.size:
+                crops.append(crop)
+        return crops
+
+    @torch.inference_mode()
+    def _predict_crops(self, crops: list[np.ndarray]) -> list[float]:
+        assert self.model is not None
+        tensors = []
+        for crop in crops:
+            rgb = cv2.cvtColor(crop, cv2.COLOR_BGR2RGB)
+            image = Image.fromarray(rgb)
+            tensors.append(self.preprocess(image))
+        batch = torch.stack(tensors).to(self.device)
+        logits = self.model(batch)
+        probs = torch.softmax(logits, dim=1)
+        fake_probs = probs[:, self.fake_idx]
+        return fake_probs.detach().cpu().tolist()
+
