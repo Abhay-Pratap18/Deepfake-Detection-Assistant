@@ -189,3 +189,70 @@ def main() -> None:
     best_metrics: dict[str, Any] = {}
     checkpoint_path = MODELS_DIR / "ai_generated_image_detector.pth"
 
+    for epoch in range(1, args.epochs + 1):
+        model.train()
+        train_loss_total = 0.0
+        train_correct = 0
+        train_seen = 0
+
+        for images, labels in train_loader:
+            images, labels = images.to(device), labels.to(device)
+            optimizer.zero_grad(set_to_none=True)
+            logits = model(images)
+            loss = criterion(logits, labels)
+            loss.backward()
+            optimizer.step()
+
+            train_loss_total += loss.item() * labels.size(0)
+            train_correct += (logits.argmax(dim=1) == labels).sum().item()
+            train_seen += labels.size(0)
+
+        train_loss = train_loss_total / max(1, train_seen)
+        train_acc = (train_correct / max(1, train_seen)) * 100.0
+
+        val_metrics = evaluate(model, val_loader, device, criterion)
+        cm = val_metrics["confusion_matrix"]
+
+        print(
+            f"Epoch {epoch:02d}/{args.epochs:02d} | "
+            f"Train Loss: {train_loss:.4f} | Train Acc: {train_acc:.2f}% | "
+            f"Val Loss: {val_metrics['loss']:.4f} | Val Acc: {val_metrics['accuracy']:.2f}% | "
+            f"Precision: {val_metrics['precision']:.2f}% | Recall: {val_metrics['recall']:.2f}% | "
+            f"F1: {val_metrics['f1']:.2f}%"
+        )
+        print(f"         Confusion Matrix -> [TN(Real): {cm[0,0]}, FP: {cm[0,1]}] | [FN: {cm[1,0]}, TP(AI): {cm[1,1]}]")
+
+        if val_metrics["f1"] > best_val_f1 or (val_metrics["f1"] == best_val_f1 and val_metrics["accuracy"] >= best_metrics.get("accuracy", 0)):
+            best_val_f1 = val_metrics["f1"]
+            best_metrics = val_metrics
+
+            payload = {
+                "model_state_dict": model.state_dict(),
+                "class_to_idx": CLASS_TO_IDX,
+                "idx_to_class": IDX_TO_CLASS,
+                "architecture": "efficientnet_b0",
+                "task": "ai_generated_image_detection",
+                "input_size": 224,
+                "epoch": epoch,
+                "val_accuracy": val_metrics["accuracy"],
+                "val_precision": val_metrics["precision"],
+                "val_recall": val_metrics["recall"],
+                "val_f1": val_metrics["f1"],
+                "confusion_matrix": cm.tolist(),
+            }
+            torch.save(payload, checkpoint_path)
+            print(f"  --> Saved new best checkpoint to {checkpoint_path.name}")
+
+    print("\n" + "=" * 70)
+    print("AI-GENERATED IMAGE MODEL TRAINING COMPLETE")
+    print("=" * 70)
+    print(f"Best Validation Accuracy:  {best_metrics.get('accuracy', 0.0):.2f}%")
+    print(f"Best Validation Precision: {best_metrics.get('precision', 0.0):.2f}%")
+    print(f"Best Validation Recall:    {best_metrics.get('recall', 0.0):.2f}%")
+    print(f"Best Validation F1-Score:  {best_metrics.get('f1', 0.0):.2f}%")
+    print(f"Checkpoint saved: {checkpoint_path}")
+    print("=" * 70)
+
+
+if __name__ == "__main__":
+    main()
