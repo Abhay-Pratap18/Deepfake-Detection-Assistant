@@ -73,3 +73,41 @@ class DeepfakeDetector:
 
         self.reload_model()
 
+    def reload_model(self) -> None:
+        """Loads weights if checkpoint exists."""
+        if not self.model_path.exists():
+            if FACE_SWAP_CHECKPOINT.exists():
+                self.model_path = FACE_SWAP_CHECKPOINT
+            elif LEGACY_CHECKPOINT.exists():
+                self.model_path = LEGACY_CHECKPOINT
+            else:
+                self.model = None
+                return
+
+        try:
+            checkpoint: dict[str, Any] = torch.load(
+                self.model_path, map_location=self.device, weights_only=False
+            )
+            model = efficientnet_b0(weights=None)
+            in_features = model.classifier[1].in_features
+            model.classifier[1] = torch.nn.Linear(in_features, 2)
+
+            state_dict = checkpoint.get("model_state_dict", checkpoint)
+            model.load_state_dict(state_dict)
+            model.to(self.device)
+            model.eval()
+            self.model = model
+
+            # Strictly enforce Class 0 = REAL, Class 1 = FAKE
+            self.class_to_idx = checkpoint.get("class_to_idx", {"real": 0, "fake": 1})
+            self.fake_idx = self.class_to_idx.get("fake", 1)
+
+            print(f"[DeepfakeDetector] Loaded weights from {self.model_path} on {self.device} (fake_idx={self.fake_idx})")
+        except Exception as exc:
+            print(f"[DeepfakeDetector] Could not load checkpoint from {self.model_path}: {exc}")
+            self.model = None
+
+    @property
+    def is_ready(self) -> bool:
+        return self.model is not None
+
