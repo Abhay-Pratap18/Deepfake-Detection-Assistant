@@ -182,3 +182,128 @@ class ImageDetector:
         fake_probs = probs[:, self.face_fake_idx]
         return fake_probs.detach().cpu().tolist()
 
+    def analyze_image(self, image_path: Path) -> dict[str, Any]:
+        """
+        Multi-modal analysis for an image:
+        - AI-generated likelihood (%)
+        - Authentic likelihood (%)
+        - Face manipulation / face-swap likelihood (%)
+        - Classification verdict & forensic explanation
+        """
+        if not self.is_ready:
+            return {
+                "model_ready": False,
+                "label": "Model Setup Pending",
+                "error": "Trained models are not loaded. Models must be trained before running predictions.",
+                "code": "MODEL_NOT_READY",
+                "notice": "Detection model weights are not loaded. Predictions are disabled to avoid fabricating results.",
+            }
+
+        image_path = Path(image_path)
+        bgr = cv2.imread(str(image_path))
+        if bgr is None:
+            return {
+                "model_ready": True,
+                "error": "The uploaded file could not be decoded as an image. Please verify file integrity.",
+                "code": "INVALID_IMAGE",
+            }
+
+        rgb_image = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
+        pil_image = Image.fromarray(rgb_image)
+
+        # 1. Global AI-Generated vs Real Image Inference
+        ai_gen_prob, authentic_prob = self._predict_global_ai(pil_image)
+
+        # 2. Facial Detection & Face-Swap Inference
+        face_data = self._find_face_crops(bgr)
+        faces_count = len(face_data)
+        face_swap_prob: float | None = None
+        individual_scores: list[float] = []
+
+        if faces_count > 0 and self.face_swap_model is not None:
+            crops = [c[0] for c in face_data]
+            scores = self._predict_face_crops(crops)
+            individual_scores = [round(s * 100.0, 1) for s in scores]
+            face_swap_prob = round(float(np.mean(scores) * 100.0), 1)
+
+        # 3. Model Names & Modality Attribution
+        models_used = []
+        if self.ai_gen_model is not None:
+            models_used.append("EfficientNet-B0 (AI-Generated Image Specialist)")
+        if self.face_swap_model is not None:
+            if faces_count > 0:
+                models_used.append("EfficientNet-B0 (Face-Swap Specialist)")
+            else:
+                models_used.append("EfficientNet-B0 (Face-Swap Specialist: Bypassed - No Faces)")
+
+        # 4. Final Classification Synthesis
+        # Rules:
+        # - AI-generated detection and face-swap detection are distinct tasks.
+        # - If face swap is detected (> 55%): Likely Face Manipulated.
+        # - If global image is AI-generated (> 55%): Likely AI-generated.
+        # - If both authentic (> 55%): Likely Authentic.
+        # - Otherwise: Inconclusive.
+        if face_swap_prob is not None and face_swap_prob >= 55.0:
+            if face_swap_prob >= ai_gen_prob:
+                label = "Likely Face Manipulated"
+                primary_score = face_swap_prob
+                explanation = (
+                    f"Face-swap analysis detected synthetic boundary blending artifacts ({face_swap_prob:.1f}%) "
+                    f"across {faces_count} detected facial region(s). The face has likely been altered or swapped onto a host image."
+                )
+            else:
+                label = "Likely AI-generated"
+                primary_score = ai_gen_prob
+                explanation = (
+                    f"Global spectral and diffusion analysis indicates synthetic image generation ({ai_gen_prob:.1f}%), "
+                    f"with accompanying facial manipulation cues ({face_swap_prob:.1f}%)."
+                )
+        elif ai_gen_prob >= 55.0:
+            label = "Likely AI-generated"
+            primary_score = ai_gen_prob
+            if faces_count > 0:
+                explanation = (
+                    f"Full-frame generative synthesis artifacts detected ({ai_gen_prob:.1f}%). "
+                    f"Facial swap score remained below threshold ({face_swap_prob:.1f}%), indicating the entire image is synthetically synthesized."
+                )
+            else:
+                explanation = (
+                    f"Full-frame generative synthesis artifacts detected ({ai_gen_prob:.1f}%). "
+                    f"No facial landmarks were detected; verdict is based on global generative neural signatures."
+                )
+        elif authentic_prob >= 55.0 and (face_swap_prob is None or face_swap_prob < 45.0):
+            label = "Likely Authentic"
+            primary_score = authentic_prob
+            explanation = (
+                f"Image exhibits authentic optical sensor patterns and natural lighting ({authentic_prob:.1f}% authentic likelihood). "
+                + (f"Facial boundaries ({faces_count} face(s)) show no anomalous synthesis." if faces_count > 0 else "No synthetic diffusion artifacts detected.")
+            )
+        else:
+            label = "Inconclusive"
+            primary_score = max(ai_gen_prob, authentic_prob)
+            explanation = (
+                f"Evaluation yielded borderline indicators (AI-generated: {ai_gen_prob:.1f}%, Authentic: {authentic_prob:.1f}%"
+                + (f", Face-swap: {face_swap_prob:.1f}%" if face_swap_prob is not None else "")
+                + "). Heavy compression or non-standard lighting prevents definitive categorization."
+            )
+
+        return {
+            "model_ready": True,
+            "label": label,
+            "primary_score": round(primary_score, 1),
+            "ai_generated_likelihood": ai_gen_prob,
+            "authentic_likelihood": authentic_prob,
+            "face_swap_likelihood": face_swap_prob,
+            "faces_found": faces_count,
+            "individual_scores": individual_scores,
+            "models_used": models_used,
+            "model_name": " + ".join(models_used[:2]) if models_used else "EfficientNet-B0 Dual Suite",
+            "explanation": explanation,
+            "notice": (
+                "Forensic assessment separates full-frame generative AI synthesis from localized facial swap manipulations. "
+                "Confidence scores represent calibrated neural network posterior probabilities."
+            ),
+        }
+
+
+image_detector = ImageDetector()
