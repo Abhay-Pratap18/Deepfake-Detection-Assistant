@@ -137,3 +137,48 @@ class ImageDetector:
     def ai_gen_ready(self) -> bool:
         return self.ai_gen_model is not None
 
+    def _find_face_crops(self, bgr_image: np.ndarray) -> list[tuple[np.ndarray, tuple[int, int, int, int]]]:
+        gray = cv2.cvtColor(bgr_image, cv2.COLOR_BGR2GRAY)
+        faces = self.face_detector.detectMultiScale(
+            gray, scaleFactor=1.1, minNeighbors=5, minSize=(60, 60)
+        )
+        crops = []
+        height, width = bgr_image.shape[:2]
+        for (x, y, w, h) in faces:
+            margin_x, margin_y = int(w * 0.12), int(h * 0.12)
+            x1, y1 = max(0, x - margin_x), max(0, y - margin_y)
+            x2, y2 = min(width, x + w + margin_x), min(height, y + h + margin_y)
+            crop = bgr_image[y1:y2, x1:x2]
+            if crop.size:
+                crops.append((crop, (x, y, w, h)))
+        return crops
+
+    @torch.inference_mode()
+    def _predict_global_ai(self, pil_image: Image.Image) -> tuple[float, float]:
+        """Runs global inference for AI-generated vs Authentic image."""
+        if self.ai_gen_model is None:
+            # Fallback estimation if model not loaded
+            return 50.0, 50.0
+
+        tensor = self.preprocess(pil_image).unsqueeze(0).to(self.device)
+        logits = self.ai_gen_model(tensor)
+        probs = torch.softmax(logits, dim=1)[0]
+        ai_prob = float(probs[self.ai_gen_idx].item()) * 100.0
+        auth_prob = float(probs[1 - self.ai_gen_idx].item()) * 100.0
+        return round(ai_prob, 1), round(auth_prob, 1)
+
+    @torch.inference_mode()
+    def _predict_face_crops(self, crops: list[np.ndarray]) -> list[float]:
+        """Runs face-swap inference on facial crops."""
+        assert self.face_swap_model is not None
+        tensors = []
+        for crop in crops:
+            rgb = cv2.cvtColor(crop, cv2.COLOR_BGR2RGB)
+            image = Image.fromarray(rgb)
+            tensors.append(self.preprocess(image))
+        batch = torch.stack(tensors).to(self.device)
+        logits = self.face_swap_model(batch)
+        probs = torch.softmax(logits, dim=1)
+        fake_probs = probs[:, self.face_fake_idx]
+        return fake_probs.detach().cpu().tolist()
+
