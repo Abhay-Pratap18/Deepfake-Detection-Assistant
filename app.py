@@ -1,0 +1,81 @@
+"""
+Deepfake Detection Assistant — Multi-Modal AI Detection Platform
+Flask Backend Service
+==============================================================
+Provides REST APIs for:
+- Text AI stylometric detection
+- Video deepfake detection (PyTorch EfficientNet-B0 + OpenCV)
+- Image manipulation detection
+- Persistent SQLite detection history
+- Telemetry & Analytics
+- Downloadable PDF report generation via ReportLab
+"""
+from __future__ import annotations
+
+import io
+import os
+import uuid
+from pathlib import Path
+
+from flask import Flask, jsonify, render_template, request, send_file
+from werkzeug.utils import secure_filename
+
+from database import (
+    delete_analysis,
+    get_all_analyses,
+    get_analysis_by_id,
+    get_stats,
+    save_analysis,
+)
+from detector import DeepfakeDetector, ModelNotReadyError, VideoAnalysisError
+from image_detector import image_detector
+from report_generator import REPORTLAB_AVAILABLE, generate_pdf
+from text_detector import analyse_text
+
+BASE_DIR = Path(__file__).resolve().parent
+UPLOAD_DIR = BASE_DIR / "uploads"
+MODELS_DIR = BASE_DIR / "models"
+MODEL_PATH = MODELS_DIR / "deepfake_efficientnet_b0.pth"
+if not MODEL_PATH.exists() and (BASE_DIR / "model" / "deepfake_efficientnet_b0.pth").exists():
+    MODEL_PATH = BASE_DIR / "model" / "deepfake_efficientnet_b0.pth"
+
+ALLOWED_VIDEO_EXTS = {".mp4", ".mov", ".avi", ".mkv", ".webm"}
+ALLOWED_IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
+MAX_VIDEO_SIZE = 100 * 1024 * 1024  # 100 MB
+MAX_IMAGE_SIZE = 20 * 1024 * 1024   # 20 MB
+MAX_TEXT_LENGTH = 50_000
+
+app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = MAX_VIDEO_SIZE
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+MODELS_DIR.mkdir(parents=True, exist_ok=True)
+
+# Initialize video detector
+video_detector = DeepfakeDetector(model_path=MODEL_PATH)
+
+
+def _check_ext(filename: str, allowed: set[str]) -> bool:
+    return Path(filename).suffix.lower() in allowed
+
+
+def _ensure_models_loaded() -> None:
+    """Reloads models if checkpoints were saved recently."""
+    if not video_detector.is_ready:
+        video_detector.reload_model()
+    if not image_detector.is_ready:
+        image_detector.reload_model()
+
+
+# ── Web UI ───────────────────────────────────────────────────────────────────
+
+@app.get("/")
+def index():
+    """Serves the single-page application dashboard."""
+    _ensure_models_loaded()
+    return render_template(
+        "index.html",
+        video_model_ready=video_detector.is_ready,
+        image_model_ready=image_detector.is_ready,
+    )
+
+
