@@ -188,3 +188,84 @@ def generate_pdf(record: dict[str, Any]) -> bytes | None:
     story.append(t_meta)
     story.append(Spacer(1, 14))
 
+    # 3. Processing Details Section
+    details = record.get("details") or "No additional diagnostic telemetry recorded."
+    story.append(Paragraph("Diagnostic Telemetry & Processing Details", section_heading))
+    story.append(HRFlowable(width="100%", thickness=0.8, color=powder_blue, spaceBefore=2, spaceAfter=8))
+
+    details_table_data = [
+        [
+            Paragraph("<b>Inspection Summary:</b>", normal_text),
+            Paragraph(str(details), normal_text),
+        ]
+    ]
+
+    # Specific modality technical notes
+    if itype == "TEXT":
+        details_table_data.append([
+            Paragraph("<b>Feature Space:</b>", normal_text),
+            Paragraph(
+                "Linguistic burstiness, type-token ratio (lexical diversity), sentence uniformity, "
+                "syntactic regularity, and formal phrasing markers.",
+                normal_text,
+            ),
+        ])
+    elif itype == "VIDEO":
+        details_table_data.append([
+            Paragraph("<b>Vision Pipeline:</b>", normal_text),
+            Paragraph(
+                "OpenCV video frame sampling, Haar-Cascade frontal facial extraction with margin bounding, "
+                "PyTorch EfficientNet-B0 224x224 RGB tensor inference with temporal aggregation.",
+                normal_text,
+            ),
+        ])
+    elif itype == "IMAGE":
+        details_table_data.append([
+            Paragraph("<b>Vision Pipeline:</b>", normal_text),
+            Paragraph(
+                "Facial region cropping, ImageNet normalization, PyTorch deep neural feature inference.",
+                normal_text,
+            ),
+        ])
+
+    t_details = Table(details_table_data, colWidths=[1.8 * inch, 5.2 * inch])
+    t_details.setStyle(
+        TableStyle([
+            ("BACKGROUND", (0, 0), (-1, -1), pure_white),
+            ("BOX", (0, 0), (-1, -1), 0.8, light_border),
+            ("INNERGRID", (0, 0), (-1, -1), 0.5, light_border),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("TOPPADDING", (0, 0), (-1, -1), 6),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ("LEFTPADDING", (0, 0), (-1, -1), 8),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+        ])
+    )
+    story.append(t_details)
+    story.append(Spacer(1, 14))
+
+    # 4. Architecture & Methodology
+    story.append(Paragraph("Architecture & Methodology Overview", section_heading))
+    story.append(HRFlowable(width="100%", thickness=0.8, color=powder_blue, spaceBefore=2, spaceAfter=8))
+
+    model_desc = {
+        "TEXT": (
+            "<b>Text AI Detection Engine:</b> Employs computational linguistics analyzing stylistic distribution. "
+            "Because large language models generate statistically uniform token distributions, human text characteristically exhibits "
+            "higher burstiness and varied sentence lengths. While highly informative, probabilistic text detectors are sensitive "
+            "to text length and formal academic writing styles."
+        ),
+        "VIDEO": (
+            "<b>Video Deepfake Classifier:</b> Evaluates video sequences by sampling temporal frames and isolating localized facial "
+            "sub-regions where GAN or diffusion artifacts are concentrated. An EfficientNet-B0 backbone fine-tuned for binary classification "
+            "(Class 0: Real, Class 1: Fake) with temporal consensus aggregation assesses artifacts across sampled frames."
+        ),
+        "IMAGE": (
+            "<b>Dual-Suite Image Analyzer:</b> Combines full-frame generative AI synthesis detection (evaluating global diffusion "
+            "and spectral artifacts) with specialized facial crop analysis (detecting face swaps, blending boundaries, and facial landmark manipulation)."
+        ),
+    }.get(itype, "Multi-modal AI detection architecture.")
+
+    story.append(Paragraph(model_desc, normal_text))
+    story.append(Spacer(1, 14))
+
