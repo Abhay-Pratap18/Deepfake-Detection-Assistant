@@ -79,3 +79,28 @@ def index():
     )
 
 
+# ── System Health & Model Telemetry ──────────────────────────────────────────
+
+@app.get("/api/health")
+def health():
+    """System health check and loaded model diagnostics."""
+    _ensure_models_loaded()
+    return jsonify({
+        "status": "online",
+        "video_model_ready": video_detector.is_ready,
+        "image_model_ready": image_detector.is_ready,
+        "face_swap_model_ready": image_detector.face_swap_ready,
+        "ai_image_model_ready": image_detector.ai_gen_ready,
+        "text_model_ready": False,  # Heuristic mode
+        "reportlab_available": REPORTLAB_AVAILABLE,
+        "supported_video_formats": sorted(list(ALLOWED_VIDEO_EXTS)),
+        "supported_image_formats": sorted(list(ALLOWED_IMAGE_EXTS)),
+    })
+
+
+@app.get("/api/stats")
+def stats():
+    """Returns persistent analytics computed from actual SQLite records."""
+    return jsonify(get_stats())
+
+
