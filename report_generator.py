@@ -58,3 +58,80 @@ def generate_pdf(record: dict[str, Any]) -> bytes | None:
 
     styles = getSampleStyleSheet()
 
+    # Custom styles
+    title_style = ParagraphStyle(
+        "DocTitle",
+        parent=styles["Title"],
+        fontName="Helvetica-Bold",
+        fontSize=20,
+        leading=24,
+        textColor=dark_charcoal,
+        alignment=TA_LEFT,
+    )
+
+    subtitle_style = ParagraphStyle(
+        "DocSubtitle",
+        parent=styles["Normal"],
+        fontName="Helvetica-Bold",
+        fontSize=11,
+        leading=14,
+        textColor=racing_orange,
+        alignment=TA_LEFT,
+    )
+
+    section_heading = ParagraphStyle(
+        "SectionHead",
+        parent=styles["Heading2"],
+        fontName="Helvetica-Bold",
+        fontSize=12,
+        leading=16,
+        textColor=dark_charcoal,
+        spaceBefore=10,
+        spaceAfter=4,
+    )
+
+    normal_text = ParagraphStyle(
+        "NormalText",
+        parent=styles["Normal"],
+        fontName="Helvetica",
+        fontSize=9.5,
+        leading=13,
+        textColor=dark_charcoal,
+    )
+
+    muted_text = ParagraphStyle(
+        "MutedText",
+        parent=styles["Normal"],
+        fontName="Helvetica",
+        fontSize=8.5,
+        leading=11,
+        textColor=muted_charcoal,
+    )
+
+    disclaimer_style = ParagraphStyle(
+        "DisclaimerText",
+        parent=styles["Normal"],
+        fontName="Helvetica",
+        fontSize=8.5,
+        leading=12,
+        textColor=dark_charcoal,
+    )
+
+    story = []
+
+    # 1. Header Banner
+    story.append(Paragraph("DEEPFAKE DETECTION ASSISTANT", subtitle_style))
+    story.append(Spacer(1, 4))
+    story.append(Paragraph("AI Media Forensic Analysis Report", title_style))
+    story.append(Spacer(1, 4))
+    story.append(
+        Paragraph(
+            "An AI-based verification system for detecting synthetic and manipulated content.",
+            muted_text,
+        )
+    )
+    story.append(Spacer(1, 10))
+
+    # Decorative HR with Racing Orange accent
+    story.append(HRFlowable(width="100%", thickness=2.5, color=racing_orange, spaceBefore=0, spaceAfter=14))
+
