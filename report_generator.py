@@ -135,3 +135,56 @@ def generate_pdf(record: dict[str, Any]) -> bytes | None:
     # Decorative HR with Racing Orange accent
     story.append(HRFlowable(width="100%", thickness=2.5, color=racing_orange, spaceBefore=0, spaceAfter=14))
 
+    # 2. Executive Summary / Metadata Table
+    aid = record.get("id", "N/A")
+    itype = str(record.get("type", "Unknown")).upper()
+    iname = record.get("input_name", "Untitled")
+    pred = record.get("prediction") or "Inconclusive / Pending"
+    score = record.get("score")
+    score_display = f"{score:.1f}%" if score is not None else "N/A"
+    created = record.get("created_at") or datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    mready = "Ready (Trained Model)" if record.get("model_ready") else "Heuristic / Setup Pending"
+
+    meta_data = [
+        [
+            Paragraph("<b>Analysis Reference ID:</b>", normal_text),
+            Paragraph(f"<code>{aid}</code>", normal_text),
+            Paragraph("<b>Analysis Modality:</b>", normal_text),
+            Paragraph(f"<b>{itype} DETECTION</b>", normal_text),
+        ],
+        [
+            Paragraph("<b>Input Target / File:</b>", normal_text),
+            Paragraph(str(iname)[:40] + ("..." if len(str(iname)) > 40 else ""), normal_text),
+            Paragraph("<b>Date & Time:</b>", normal_text),
+            Paragraph(str(created), normal_text),
+        ],
+        [
+            Paragraph("<b>Classification Result:</b>", normal_text),
+            Paragraph(f"<b><font color='{racing_orange.hexval()}'>{pred}</font></b>", normal_text),
+            Paragraph("<b>Confidence / Probability:</b>", normal_text),
+            Paragraph(f"<b>{score_display}</b>", normal_text),
+        ],
+        [
+            Paragraph("<b>Model Status:</b>", normal_text),
+            Paragraph(mready, normal_text),
+            Paragraph("<b>Verification Engine:</b>", normal_text),
+            Paragraph("Local Sandbox Inspection", normal_text),
+        ],
+    ]
+
+    t_meta = Table(meta_data, colWidths=[1.6 * inch, 2.0 * inch, 1.6 * inch, 1.8 * inch])
+    t_meta.setStyle(
+        TableStyle([
+            ("BACKGROUND", (0, 0), (-1, -1), powder_blue_tint),
+            ("BOX", (0, 0), (-1, -1), 1, powder_blue),
+            ("INNERGRID", (0, 0), (-1, -1), 0.5, light_border),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("TOPPADDING", (0, 0), (-1, -1), 6),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ("LEFTPADDING", (0, 0), (-1, -1), 8),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+        ])
+    )
+    story.append(t_meta)
+    story.append(Spacer(1, 14))
+
