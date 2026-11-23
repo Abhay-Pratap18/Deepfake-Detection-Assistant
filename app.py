@@ -289,3 +289,22 @@ def api_analyze_image():
             pass
 
 
+# ── History & Record Management ──────────────────────────────────────────────
+
+@app.get("/api/history")
+def api_history():
+    """Retrieve history records with optional type filter."""
+    type_filter = request.args.get("type", "").strip().lower() or None
+    limit = min(int(request.args.get("limit", 150)), 500)
+    records = get_all_analyses(limit=limit, type_filter=type_filter)
+    return jsonify(records)
+
+
+@app.delete("/api/history/<aid>")
+def api_delete_history(aid: str):
+    """Delete an analysis record from SQLite."""
+    if delete_analysis(aid):
+        return jsonify({"success": True, "deleted_id": aid})
+    return jsonify({"error": f"Record with ID '{aid}' was not found."}), 404
+
+
