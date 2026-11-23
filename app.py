@@ -165,3 +165,67 @@ def api_analyze_text():
     })
 
 
+# ── Video Detection API ──────────────────────────────────────────────────────
+
+@app.post("/api/video/analyze")
+def api_analyze_video():
+    if "video" not in request.files:
+        return jsonify({"error": "No video file attached. Please select a video to upload."}), 400
+
+    video_file = request.files["video"]
+    if not video_file.filename:
+        return jsonify({"error": "No file selected."}), 400
+
+    if not _check_ext(video_file.filename, ALLOWED_VIDEO_EXTS):
+        return jsonify({
+            "error": f"Unsupported video container. Allowed formats: {', '.join(sorted(ALLOWED_VIDEO_EXTS))}"
+        }), 400
+
+    if not video_detector.is_ready:
+        return jsonify({
+            "error": "The AI deepfake detection model is not trained yet.",
+            "details": "Train the model using train_model.py and place deepfake_efficientnet_b0.pth in the model/ directory.",
+            "code": "MODEL_NOT_READY",
+        }), 503
+
+    original_name = secure_filename(video_file.filename) or "uploaded_video.mp4"
+    ext = Path(original_name).suffix.lower()
+    temp_path = UPLOAD_DIR / f"{uuid.uuid4().hex}{ext}"
+
+    try:
+        video_file.save(temp_path)
+        analysis = video_detector.analyze_video(temp_path)
+        analysis["filename"] = original_name
+
+        # Save to SQLite history
+        telemetry = (
+            f"Manipulated: {analysis['manipulated_likelihood']}%, Authentic: {analysis['authentic_likelihood']}%, "
+            f"Frames: {analysis['frames_analysed']}, Faces: {analysis['face_crops_analysed']}, "
+            f"Duration: {analysis['duration_seconds']}s"
+        )
+        if analysis.get("suspicious_timestamps"):
+            telemetry += f", Suspicious timestamps: {', '.join(analysis['suspicious_timestamps'])}"
+
+        aid = save_analysis(
+            type_="video",
+            input_name=original_name,
+            prediction=analysis["label"],
+            score=analysis["primary_score"],
+            model_ready=True,
+            details=telemetry,
+        )
+        analysis["analysis_id"] = aid
+        return jsonify(analysis)
+
+    except VideoAnalysisError as err:
+        return jsonify({"error": str(err)}), 422
+    except Exception as exc:
+        app.logger.exception("Video processing failed unexpectedly")
+        return jsonify({"error": f"An unexpected error occurred during video analysis: {exc}"}), 500
+    finally:
+        try:
+            temp_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
