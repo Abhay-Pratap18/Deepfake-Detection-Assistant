@@ -229,3 +229,63 @@ def api_analyze_video():
             pass
 
 
+# ── Image Detection API ──────────────────────────────────────────────────────
+
+@app.post("/api/image/analyze")
+def api_analyze_image():
+    if "image" not in request.files:
+        return jsonify({"error": "No image file attached. Please select an image."}), 400
+
+    img_file = request.files["image"]
+    if not img_file.filename:
+        return jsonify({"error": "No image selected."}), 400
+
+    if not _check_ext(img_file.filename, ALLOWED_IMAGE_EXTS):
+        return jsonify({
+            "error": f"Unsupported image format. Allowed formats: {', '.join(sorted(ALLOWED_IMAGE_EXTS))}"
+        }), 400
+
+    original_name = secure_filename(img_file.filename) or "uploaded_image.jpg"
+    ext = Path(original_name).suffix.lower()
+    temp_path = UPLOAD_DIR / f"{uuid.uuid4().hex}{ext}"
+
+    try:
+        img_file.save(temp_path)
+        if temp_path.stat().st_size > MAX_IMAGE_SIZE:
+            return jsonify({"error": "Image file exceeds maximum limit of 20 MB."}), 413
+
+        analysis = image_detector.analyze_image(temp_path)
+        analysis["filename"] = original_name
+
+        if analysis.get("error"):
+            status_code = 503 if analysis.get("code") == "MODEL_NOT_READY" else 422
+            return jsonify(analysis), status_code
+
+        # Save to SQLite history
+        telemetry = (
+            f"AI-Gen: {analysis.get('ai_generated_likelihood')}%, "
+            f"Authentic: {analysis.get('authentic_likelihood')}%, "
+            f"Face-swap: {analysis.get('face_swap_likelihood') if analysis.get('face_swap_likelihood') is not None else 'N/A'}, "
+            f"Faces: {analysis.get('faces_found', 0)}"
+        )
+        aid = save_analysis(
+            type_="image",
+            input_name=original_name,
+            prediction=analysis.get("label"),
+            score=analysis.get("primary_score"),
+            model_ready=image_detector.is_ready,
+            details=telemetry,
+        )
+        analysis["analysis_id"] = aid
+        return jsonify(analysis)
+
+    except Exception as exc:
+        app.logger.exception("Image analysis failed")
+        return jsonify({"error": f"An unexpected error occurred during image processing: {exc}"}), 500
+    finally:
+        try:
+            temp_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
