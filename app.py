@@ -104,3 +104,64 @@ def stats():
     return jsonify(get_stats())
 
 
+# ── Text Detection API ───────────────────────────────────────────────────────
+
+@app.post("/api/text/analyze")
+def api_analyze_text():
+    data = request.get_json(silent=True) or {}
+    text = (data.get("text") or "").strip()
+
+    if not text:
+        return jsonify({"error": "No text provided for analysis."}), 400
+
+    if len(text) > MAX_TEXT_LENGTH:
+        return jsonify({"error": f"Text exceeds maximum permitted length of {MAX_TEXT_LENGTH} characters."}), 400
+
+    result = analyse_text(text)
+
+    # Format sentence breakdowns for JSON serialization
+    sentences_payload = [
+        {
+            "text": s.text,
+            "word_count": s.word_count,
+            "ai_score": s.ai_score,
+            "is_suspicious": s.is_suspicious,
+            "flags": s.flags,
+        }
+        for s in result.sentences
+    ]
+
+    # Save to SQLite history
+    snippet = text[:90] + ("..." if len(text) > 90 else "")
+    telemetry_details = (
+        f"Words: {result.word_count}, Sentences: {result.sentence_count}, "
+        f"Burstiness CV: {result.burstiness_score}, Lexical Diversity (TTR): {result.lexical_diversity}"
+    )
+
+    aid = save_analysis(
+        type_="text",
+        input_name=snippet,
+        prediction=result.classification,
+        score=result.ai_probability,
+        model_ready=False,  # Heuristic model
+        details=telemetry_details,
+    )
+
+    return jsonify({
+        "analysis_id": aid,
+        "ai_probability": result.ai_probability,
+        "human_probability": result.human_probability,
+        "classification": result.classification,
+        "confidence_level": result.confidence_level,
+        "word_count": result.word_count,
+        "sentence_count": result.sentence_count,
+        "avg_sentence_length": result.avg_sentence_length,
+        "burstiness_score": result.burstiness_score,
+        "lexical_diversity": result.lexical_diversity,
+        "sentences": sentences_payload,
+        "model_status": result.model_status,
+        "warnings": result.warnings,
+        "summary_report": result.summary_report,
+    })
+
+
