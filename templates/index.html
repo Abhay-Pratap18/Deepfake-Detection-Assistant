@@ -228,3 +228,87 @@
             <span class="arrow-glyph">→</span>
           </div>
         </div>
+        <div class="quick-launch-card" data-page="image">
+          <div class="qlc-header">
+            <div class="qlc-icon">◧</div>
+            <span class="qlc-tag">Facial Forensics</span>
+          </div>
+          <h3>Image Deepfake Scan</h3>
+          <p>Inspect single photos and portraits for manipulation, face-swap blending, and visual anomalies.</p>
+          <div class="qlc-footer">
+            <span>Launch Inspector</span>
+            <span class="arrow-glyph">→</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Model Health & Deployment Status Grid -->
+      <div class="section-header">
+        <h2>AI Detection Model Status</h2>
+        <span class="sub-label">Current operational state of verified models</span>
+      </div>
+      <div class="models-status-row">
+        <div class="card status-panel-card">
+          <div class="status-panel-head">
+            <span class="status-ring" id="msc-video-ring"></span>
+            <div>
+              <strong>Video Deepfake Model</strong>
+              <small>PyTorch EfficientNet-B0 Binary Classifier</small>
+            </div>
+          </div>
+          <div class="status-panel-body" id="msc-video-desc">
+            Checking status...
+          </div>
+        </div>
+        <div class="card status-panel-card">
+          <div class="status-panel-head">
+            <span class="status-ring" id="msc-image-ring"></span>
+            <div>
+              <strong>Image Manipulation Model</strong>
+              <small>PyTorch EfficientNet-B0 Face Crop Weights</small>
+            </div>
+          </div>
+          <div class="status-panel-body" id="msc-image-desc">
+            Checking status...
+          </div>
+        </div>
+        <div class="card status-panel-card">
+          <div class="status-panel-head">
+            <span class="status-ring ring-heuristic"></span>
+            <div>
+              <strong>Text AI Stylometric Engine</strong>
+              <small>Linguistic Burstiness &amp; Lexical Diversity</small>
+            </div>
+          </div>
+          <div class="status-panel-body">
+            Heuristic stylometric engine active. Evaluates text variance without fabricating neural confidence.
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Telemetry Activities -->
+      <div class="section-header">
+        <h2>Recent Detection Activity</h2>
+        <span class="sub-label">Persistent records from SQLite database</span>
+      </div>
+      <div class="card table-card">
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Target / Input</th>
+                <th>Classification</th>
+                <th>Confidence Score</th>
+                <th>Date &amp; Time</th>
+                <th>Report</th>
+              </tr>
+            </thead>
+            <tbody id="dash-recent-body">
+              <tr><td colspan="6" class="table-empty">Loading records...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
