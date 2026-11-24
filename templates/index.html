@@ -458,3 +458,103 @@
       </div>
     </section>
 
+    <!-- ────────────────────────────────────────────────────────────
+         PAGE 3: VIDEO DETECTION MODULE
+         ──────────────────────────────────────────────────────────── -->
+    <section class="app-page" id="page-video">
+      <div class="page-title-banner">
+        <div>
+          <h1>Video Deepfake Detection</h1>
+          <p>OpenCV frame extraction &amp; PyTorch EfficientNet-B0 facial manipulation inference.</p>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <!-- Upload Card -->
+        <div class="card upload-card">
+          <div class="card-head">
+            <h3>Upload Video File</h3>
+            <span class="format-pill">MP4 · MOV · AVI · MKV · WEBM</span>
+          </div>
+
+          <label class="drop-target" id="videoDropTarget" for="videoFileInput">
+            <input type="file" id="videoFileInput" accept=".mp4,.mov,.avi,.mkv,.webm,video/*" />
+            <div class="drop-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <strong>Drag and drop video here</strong>
+            <span class="drop-hint">or <em class="link-text">browse files</em> from your computer</span>
+            <small class="drop-limit">Maximum upload file size: 100 MB</small>
+          </label>
+
+          <!-- File Selection Box -->
+          <div class="selected-file-row hidden" id="videoSelectedFileRow">
+            <span class="file-ext-badge" id="videoFileBadge">MP4</span>
+            <div class="file-meta">
+              <strong id="videoFileName">video.mp4</strong>
+              <span id="videoFileSize">0 MB</span>
+            </div>
+            <button class="btn-icon-clear" id="videoClearFileBtn" title="Remove video">×</button>
+          </div>
+
+          <!-- Video Preview Box -->
+          <div class="media-preview-box hidden" id="videoPreviewBox">
+            <video id="videoPreviewElement" class="video-preview-player" controls></video>
+          </div>
+
+          <button class="btn-primary full-width" id="analyzeVideoBtn" disabled>
+            <span class="btn-icon">⚡</span>
+            <span>Analyse Video Content</span>
+          </button>
+          <div class="privacy-caption">
+            <span class="bullet">🔒</span> Video is processed locally inside a secure sandbox and deleted immediately upon analysis.
+          </div>
+        </div>
+
+        <!-- Video Result Card -->
+        <div class="card results-card" id="videoResultsCard">
+          <div class="card-head">
+            <h3>Video Forensic Telemetry</h3>
+            <span class="badge" id="videoStateBadge">AWAITING VIDEO</span>
+          </div>
+
+          <!-- Empty State -->
+          <div class="state-container" id="videoEmptyState">
+            <div class="empty-glyph">▶</div>
+            <h4>No Video Under Inspection</h4>
+            <p>Select or drop a video file on the left to initiate frame sampling and facial deepfake classification.</p>
+          </div>
+
+          <!-- Loading State -->
+          <div class="state-container hidden" id="videoLoadingState">
+            <div class="spinner"></div>
+            <h4>Sampling Video Frames</h4>
+            <p id="videoProgressLabel">Running OpenCV face detection &amp; PyTorch inference...</p>
+          </div>
+
+          <!-- Result State -->
+          <div class="results-body hidden" id="videoResultsBody">
+            <div class="verdict-banner" id="videoVerdictBanner">
+              <div class="verdict-header-row">
+                <span class="verdict-score-large" id="videoHeadlineScore">0.0%</span>
+                <span class="badge" id="videoVerdictBadge">LIKELY REAL</span>
+              </div>
+              <div class="verdict-title" id="videoVerdictTitle">LIKELY REAL</div>
+              <div class="verdict-desc" id="videoVerdictDesc">No consistent facial synthesis or face-swap artifacts detected.</div>
+            </div>
+
+            <!-- Probability Meters -->
+            <div class="probability-bars-box">
+              <div class="prob-item">
+                <div class="prob-labels">
+                  <span>Estimated AI-Generated / Manipulated Likelihood</span>
+                  <strong id="videoManipulatedProbVal">0.0%</strong>
+                </div>
+                <div class="meter-track">
+                  <div class="meter-fill meter-orange" id="videoManipulatedMeterFill" style="width: 0%;"></div>
+                </div>
+              </div>
