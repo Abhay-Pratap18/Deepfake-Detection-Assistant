@@ -139,3 +139,92 @@
   </header>
 
   <!-- Content Container -->
+  <main class="content-container">
+
+    <!-- ────────────────────────────────────────────────────────────
+         PAGE 1: DASHBOARD
+         ──────────────────────────────────────────────────────────── -->
+    <section class="app-page active" id="page-dashboard">
+      <div class="page-title-banner">
+        <div>
+          <h1>System Dashboard</h1>
+          <p>Real-time analytics and multi-modal AI detection overview.</p>
+        </div>
+        <div class="banner-actions">
+          <button class="btn-primary" data-page="video">
+            <span class="btn-icon">▶</span>
+            <span>New Video Scan</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Metric Cards Grid -->
+      <div class="metrics-row">
+        <div class="stat-card">
+          <div class="stat-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </div>
+          <div class="stat-content">
+            <div class="stat-num" id="stat-total">0</div>
+            <div class="stat-title">Total Analyses</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <div class="stat-content">
+            <div class="stat-num" id="stat-text">0</div>
+            <div class="stat-title">Text Analyses</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+          </div>
+          <div class="stat-content">
+            <div class="stat-num" id="stat-video">0</div>
+            <div class="stat-title">Videos Analysed</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          </div>
+          <div class="stat-content">
+            <div class="stat-num" id="stat-image">0</div>
+            <div class="stat-title">Images Analysed</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Launch Modality Cards -->
+      <div class="section-header">
+        <h2>Quick Analysis Launchpad</h2>
+        <span class="sub-label">Choose an AI verification modality</span>
+      </div>
+      <div class="quick-launch-grid">
+        <div class="quick-launch-card" data-page="text">
+          <div class="qlc-header">
+            <div class="qlc-icon">✎</div>
+            <span class="qlc-tag">Linguistic AI</span>
+          </div>
+          <h3>Text Detection</h3>
+          <p>Examine text for statistical uniformity, burstiness, and large language model synthetic patterns.</p>
+          <div class="qlc-footer">
+            <span>Launch Analyzer</span>
+            <span class="arrow-glyph">→</span>
+          </div>
+        </div>
+        <div class="quick-launch-card" data-page="video">
+          <div class="qlc-header">
+            <div class="qlc-icon">▶</div>
+            <span class="qlc-tag">EfficientNet-B0</span>
+          </div>
+          <h3>Video Deepfake Scan</h3>
+          <p>Sample temporal frames, extract localized facial regions, and evaluate face-swap neural artifacts.</p>
+          <div class="qlc-footer">
+            <span>Launch Scanner</span>
+            <span class="arrow-glyph">→</span>
+          </div>
+        </div>
