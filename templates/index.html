@@ -558,3 +558,106 @@
                   <div class="meter-fill meter-orange" id="videoManipulatedMeterFill" style="width: 0%;"></div>
                 </div>
               </div>
+
+              <div class="prob-item">
+                <div class="prob-labels">
+                  <span>Likely Authentic Likelihood</span>
+                  <strong id="videoAuthenticProbVal">0.0%</strong>
+                </div>
+                <div class="meter-track">
+                  <div class="meter-fill meter-blue" id="videoAuthenticMeterFill" style="width: 0%;"></div>
+                </div>
+              </div>
+
+              <div class="prob-item">
+                <div class="prob-labels">
+                  <span>Face-Swap Likelihood</span>
+                  <strong id="videoFaceSwapProbVal">0.0%</strong>
+                </div>
+                <div class="meter-track">
+                  <div class="meter-fill meter-orange" id="videoFaceSwapMeterFill" style="width: 0%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Telemetry Metrics Grid -->
+            <div class="telemetry-grid">
+              <div class="telemetry-cell">
+                <span class="t-label">FRAMES ANALYSED</span>
+                <strong class="t-val" id="v-metric-frames">0</strong>
+              </div>
+              <div class="telemetry-cell">
+                <span class="t-label">FACE CROPS</span>
+                <strong class="t-val" id="v-metric-faces">0</strong>
+              </div>
+              <div class="telemetry-cell">
+                <span class="t-label">DURATION</span>
+                <strong class="t-val" id="v-metric-duration">0.0s</strong>
+              </div>
+              <div class="telemetry-cell">
+                <span class="t-label">MODEL</span>
+                <strong class="t-val t-val-small" id="v-metric-model">EfficientNet-B0</strong>
+              </div>
+            </div>
+
+            <!-- Suspicious Timestamps -->
+            <div class="section-subhead">Suspicious Temporal Timestamps</div>
+            <div class="timestamps-container" id="videoTimestampsContainer">
+              <span class="text-muted">None detected. Facial features appear consistent across sampled frames.</span>
+            </div>
+
+            <!-- Frame-by-Frame Timeline Breakdown Table -->
+            <div class="section-subhead" style="margin-top: 14px;">Frame-by-Frame Forensic Timeline</div>
+            <div class="timeline-table-container">
+              <table class="timeline-table">
+                <thead>
+                  <tr>
+                    <th>Frame #</th>
+                    <th>Timestamp</th>
+                    <th>Faces</th>
+                    <th>Manipulation Score</th>
+                    <th>Frame Status</th>
+                  </tr>
+                </thead>
+                <tbody id="videoTimelineTableBody">
+                  <tr><td colspan="5" class="text-muted">No timeline data available.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Explanation & Methodology -->
+            <div class="analysis-explanation-card">
+              <div class="explanation-title">Justified Aggregation &amp; Analysis Explanation</div>
+              <p class="explanation-body" id="videoExplanationText"></p>
+            </div>
+
+            <p class="forensic-notice" id="videoForensicNotice"></p>
+
+            <div class="card-footer-actions">
+              <button class="btn-primary" id="videoDownloadPdfBtn">
+                <span class="btn-icon">⬇</span>
+                <span>Download Forensic PDF Report</span>
+              </button>
+              <span class="aid-tag" id="videoAidTag"></span>
+            </div>
+          </div>
+
+          <!-- Error / Model Pending State -->
+          <div class="state-container error-state hidden" id="videoErrorState">
+            <div class="error-glyph">⚠</div>
+            <h4 id="videoErrorTitle">Analysis Unavailable</h4>
+            <p id="videoErrorMessage"></p>
+            <div class="training-hint-box" id="videoTrainHintBox">
+              <strong>Model Training Instructions:</strong>
+              <ol>
+                <li>Place genuine faces into <code>data/train/real/</code> and manipulated faces into <code>data/train/fake/</code>.</li>
+                <li>Add validation face crops into <code>data/val/real/</code> and <code>data/val/fake/</code>.</li>
+                <li>Execute: <code>python train_model.py --pretrained --epochs 10</code></li>
+                <li>Restart this Flask application to load the new checkpoint.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
