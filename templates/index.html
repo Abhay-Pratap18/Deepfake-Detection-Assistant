@@ -312,3 +312,149 @@
       </div>
     </section>
 
+    <!-- ────────────────────────────────────────────────────────────
+         PAGE 2: TEXT DETECTION MODULE
+         ──────────────────────────────────────────────────────────── -->
+    <section class="app-page" id="page-text">
+      <div class="page-title-banner">
+        <div>
+          <h1>Text AI Detection</h1>
+          <p>Linguistic analysis measuring stylometric burstiness, perplexity proxies, and lexical diversity.</p>
+        </div>
+      </div>
+
+      <!-- Notice Banner -->
+      <div class="alert-box alert-notice">
+        <div class="alert-icon">ℹ</div>
+        <div class="alert-content">
+          <strong>Academic Disclaimer on AI Text Detection:</strong>
+          <p>AI-generated text detection is inherently probabilistic and produces false positives and false negatives. Formal, highly structured, or technical human writing often mirrors AI patterns. Do not use automated scores as definitive proof of authorship.</p>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <!-- Input Panel -->
+        <div class="card editor-card">
+          <div class="card-head">
+            <h3>Input Text for Analysis</h3>
+            <div class="btn-group">
+              <button class="btn-secondary" id="textSampleBtn">Load Sample</button>
+              <button class="btn-outline" id="textClearBtn">Clear</button>
+            </div>
+          </div>
+          <div class="editor-wrap">
+            <textarea id="textInput" class="text-input-field" placeholder="Paste or type text to inspect for AI generative patterns (minimum 25 words recommended)..." maxlength="50000"></textarea>
+          </div>
+          <div class="editor-meta-bar">
+            <div class="meta-counters">
+              <span id="charCountLabel">0 characters</span>
+              <span class="counter-dot">•</span>
+              <span id="wordCountLabel">0 words</span>
+            </div>
+            <button class="btn-primary" id="analyzeTextBtn">
+              <span class="btn-icon">⚡</span>
+              <span>Analyse Text</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Output Report Panel -->
+        <div class="card results-card" id="textResultsCard">
+          <div class="card-head">
+            <h3>Analysis Output</h3>
+            <span class="badge" id="textClassificationBadge">AWAITING INPUT</span>
+          </div>
+
+          <!-- Empty State -->
+          <div class="state-container" id="textEmptyState">
+            <div class="empty-glyph">✎</div>
+            <h4>No Text Analyzed Yet</h4>
+            <p>Paste or type your text on the left and click <b>Analyse Text</b> to view stylometric diagnostics.</p>
+          </div>
+
+          <!-- Loading State -->
+          <div class="state-container hidden" id="textLoadingState">
+            <div class="spinner"></div>
+            <h4>Evaluating Stylometric Signatures</h4>
+            <p>Computing sentence length variance, lexical diversity (TTR), and syntactic uniformity...</p>
+          </div>
+
+          <!-- Results State -->
+          <div class="results-body hidden" id="textResultsBody">
+            <!-- Verdict Hero -->
+            <div class="verdict-banner" id="textVerdictBanner">
+              <div class="verdict-title" id="textVerdictTitle">LIKELY HUMAN-WRITTEN</div>
+              <div class="verdict-desc" id="textVerdictDesc">Analysis exhibits healthy linguistic variance and burstiness.</div>
+            </div>
+
+            <!-- Probability Bars -->
+            <div class="probability-bars-box">
+              <div class="prob-item">
+                <div class="prob-labels">
+                  <span>AI-Generated Likelihood</span>
+                  <strong id="aiPctVal">0.0%</strong>
+                </div>
+                <div class="meter-track">
+                  <div class="meter-fill fill-orange" id="aiMeterFill"></div>
+                </div>
+              </div>
+              <div class="prob-item">
+                <div class="prob-labels">
+                  <span>Human-Written Likelihood</span>
+                  <strong id="humanPctVal">0.0%</strong>
+                </div>
+                <div class="meter-track">
+                  <div class="meter-fill fill-powder" id="humanMeterFill"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Diagnostic Telemetry Grid -->
+            <div class="telemetry-grid">
+              <div class="telemetry-cell">
+                <span class="t-label">WORD COUNT</span>
+                <strong class="t-val" id="t-words">0</strong>
+              </div>
+              <div class="telemetry-cell">
+                <span class="t-label">SENTENCES</span>
+                <strong class="t-val" id="t-sents">0</strong>
+              </div>
+              <div class="telemetry-cell">
+                <span class="t-label">AVG LENGTH</span>
+                <strong class="t-val" id="t-avglen">0 w/s</strong>
+              </div>
+              <div class="telemetry-cell">
+                <span class="t-label">BURSTINESS (CV)</span>
+                <strong class="t-val" id="t-burst">0.00</strong>
+              </div>
+              <div class="telemetry-cell">
+                <span class="t-label">DIVERSITY (TTR)</span>
+                <strong class="t-val" id="t-ttr">0.00</strong>
+              </div>
+              <div class="telemetry-cell">
+                <span class="t-label">CONFIDENCE</span>
+                <strong class="t-val" id="t-conf">Moderate</strong>
+              </div>
+            </div>
+
+            <!-- Sentence-level Highlights -->
+            <div class="section-subhead">Sentence-by-Sentence Breakdown</div>
+            <div class="sentences-scroll-box" id="sentenceHighlightsList"></div>
+
+            <!-- Warnings List -->
+            <div class="section-subhead">Statistical Observations &amp; Warnings</div>
+            <div class="warnings-box" id="textWarningsContainer"></div>
+
+            <!-- Download Action -->
+            <div class="card-footer-actions">
+              <button class="btn-primary" id="textDownloadPdfBtn">
+                <span class="btn-icon">⬇</span>
+                <span>Download Forensic PDF Report</span>
+              </button>
+              <span class="aid-tag" id="textAidTag"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
