@@ -1,0 +1,100 @@
+/* ═══════════════════════════════════════════════════════════════
+   Deepfake Detection Assistant — Design System & Stylesheet
+   Palette:
+     1. Powder Blue:          #A8C9C8
+     2. Pure White:            #FFFFFF
+     3. Vibrant Racing Orange: #F45B0B
+     4. Dark Charcoal Text:    #1A242B
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── CSS Variables ── */
+:root {
+  --powder-blue:          #A8C9C8;
+  --powder-blue-light:    #F2F7F7;
+  --powder-blue-tint:     #E8F2F2;
+  --powder-blue-border:   #BCD9D8;
+  --powder-blue-dark:     #7FA7A5;
+
+  --pure-white:           #FFFFFF;
+
+  --racing-orange:        #F45B0B;
+  --racing-orange-hover:  #DC4F06;
+  --racing-orange-tint:   rgba(244, 91, 11, 0.1);
+  --racing-orange-light:  #FDF3EE;
+
+  --dark-charcoal:        #1A242B;
+  --charcoal-secondary:   #40505A;
+  --charcoal-muted:       #6C7D88;
+  --charcoal-border:      #E2EBEB;
+
+  --sidebar-width:        260px;
+  --sidebar-collapsed-w:  72px;
+  --topbar-height:        64px;
+
+  --radius-sm:            6px;
+  --radius-md:            10px;
+  --radius-lg:            14px;
+  --radius-full:          9999px;
+
+  --shadow-sm:            0 1px 3px rgba(26, 36, 43, 0.05);
+  --shadow-card:          0 2px 10px rgba(168, 201, 200, 0.25);
+  --shadow-hover:         0 6px 16px rgba(168, 201, 200, 0.35);
+
+  --font-family:          'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono:            'JetBrains Mono', monospace;
+}
+
+/* ── Reset & Base Styles ── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 14px;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--pure-white);
+  color: var(--dark-charcoal);
+  font-family: var(--font-family);
+  line-height: 1.55;
+  display: flex;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Helper hidden class */
+.hidden {
+  display: none !important;
+}
+
+/* ── Typography Defaults ── */
+h1, h2, h3, h4 {
+  color: var(--dark-charcoal);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+h1 { font-size: 1.85rem; }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.1rem; }
+h4 { font-size: 0.95rem; }
+
+p {
+  color: var(--charcoal-secondary);
+}
+
+a {
+  color: var(--racing-orange);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+a:hover {
+  color: var(--racing-orange-hover);
+}
+
