@@ -748,3 +748,80 @@
               </div>
               <div class="verdict-title" id="imageVerdictTitle">LIKELY AUTHENTIC</div>
               <div class="verdict-desc" id="imageVerdictDesc">Facial regions exhibit natural camera sensor and lighting patterns.</div>
+            </div>
+
+            <!-- Multi-Bar Percentage Telemetry -->
+            <div class="probability-bars-box">
+              <div class="prob-item">
+                <div class="prob-labels">
+                  <span>AI-Generated Likelihood</span>
+                  <strong id="imageAiGenProbVal">0.0%</strong>
+                </div>
+                <div class="meter-track">
+                  <div class="meter-fill meter-orange" id="imageAiGenMeterFill" style="width: 0%;"></div>
+                </div>
+              </div>
+
+              <div class="prob-item">
+                <div class="prob-labels">
+                  <span>Likely Authentic Likelihood</span>
+                  <strong id="imageAuthenticProbVal">0.0%</strong>
+                </div>
+                <div class="meter-track">
+                  <div class="meter-fill meter-blue" id="imageAuthenticMeterFill" style="width: 0%;"></div>
+                </div>
+              </div>
+
+              <div class="prob-item">
+                <div class="prob-labels">
+                  <span>Face Manipulation / Face-Swap Likelihood</span>
+                  <strong id="imageFaceSwapProbVal">N/A</strong>
+                </div>
+                <div class="meter-track">
+                  <div class="meter-fill meter-orange" id="imageFaceSwapMeterFill" style="width: 0%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Telemetry Metrics Grid -->
+            <div class="telemetry-grid">
+              <div class="telemetry-cell">
+                <span class="t-label">FACES DETECTED</span>
+                <strong class="t-val" id="i-metric-faces">0</strong>
+              </div>
+              <div class="telemetry-cell">
+                <span class="t-label">PRIMARY MODEL</span>
+                <strong class="t-val t-val-small" id="i-metric-model">EfficientNet-B0 Dual Suite</strong>
+              </div>
+            </div>
+
+            <!-- Analysis Explanation Box -->
+            <div class="analysis-explanation-card">
+              <div class="explanation-title">Analysis &amp; Methodology Explanation</div>
+              <p class="explanation-body" id="imageExplanationText">
+                AI-generated image detection and face-swap detection represent distinct forensic problems. 
+                Our dual-model suite evaluates both global generative diffusion signatures and localized facial landmark blending.
+              </p>
+            </div>
+
+            <p class="forensic-notice" id="imageForensicNotice"></p>
+
+            <div class="card-footer-actions">
+              <button class="btn-primary" id="imageDownloadPdfBtn">
+                <span class="btn-icon">⬇</span>
+                <span>Download Forensic PDF Report</span>
+              </button>
+              <span class="aid-tag" id="imageAidTag"></span>
+            </div>
+          </div>
+
+          <!-- Error / Model Pending State -->
+          <div class="state-container error-state hidden" id="imageErrorState">
+            <div class="error-glyph">⚠</div>
+            <h4 id="imageErrorTitle">Analysis Unavailable</h4>
+            <p id="imageErrorMessage"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
