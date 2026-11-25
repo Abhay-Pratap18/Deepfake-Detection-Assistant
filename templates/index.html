@@ -872,3 +872,123 @@
       </div>
     </section>
 
+    <!-- ────────────────────────────────────────────────────────────
+         PAGE 6: ANALYTICS
+         ──────────────────────────────────────────────────────────── -->
+    <section class="app-page" id="page-analytics">
+      <div class="page-title-banner">
+        <div>
+          <h1>Analytics &amp; Statistics</h1>
+          <p>Distribution metrics and forensic telemetry based strictly on real recorded analyses.</p>
+        </div>
+      </div>
+
+      <div class="analytics-charts-grid">
+        <div class="card chart-card">
+          <div class="card-head">
+            <h3>Analyses by Modality</h3>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chartModalityCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="card-head">
+            <h3>Video: Real vs. Manipulated</h3>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chartVideoRatioCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="card-head">
+            <h3>Text: Human vs. AI Synthesized</h3>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chartTextRatioCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="card-head">
+            <h3>Recent Score Activity Trend</h3>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chartRecentTrendCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ────────────────────────────────────────────────────────────
+         PAGE 7: SETTINGS
+         ──────────────────────────────────────────────────────────── -->
+    <section class="app-page" id="page-settings">
+      <div class="page-title-banner">
+        <div>
+          <h1>Settings &amp; Model Configurations</h1>
+          <p>Diagnostic configurations, dataset paths, and neural checkpoint management.</p>
+        </div>
+      </div>
+
+      <div class="settings-cards-grid">
+        <!-- Model weights path -->
+        <div class="card setting-card">
+          <div class="card-head">
+            <h3>Deepfake Checkpoint Path</h3>
+          </div>
+          <div class="setting-content">
+            <p>EfficientNet-B0 fine-tuned weights file:</p>
+            <div class="code-box">model/deepfake_efficientnet_b0.pth</div>
+            <p class="setting-desc">To activate production deepfake predictions, run the training script or place your pretrained weights file in this folder.</p>
+            <label class="setting-label">Training Script Execution:</label>
+            <div class="code-box">python train_model.py --pretrained --epochs 10 --batch-size 16</div>
+          </div>
+        </div>
+
+        <!-- Text Detection Configuration -->
+        <div class="card setting-card">
+          <div class="card-head">
+            <h3>Text Model Architecture</h3>
+          </div>
+          <div class="setting-content">
+            <p>Current Engine: <b>Linguistic Stylometric Analyzer</b></p>
+            <p class="setting-desc">Evaluates burstiness (coefficient of variation in sentence length), type-token lexical ratio, and transition adverbial markers without fabricating neural probabilities.</p>
+            <label class="setting-label">Recommended Training Corpora:</label>
+            <ul class="setting-bullet-list">
+              <li>HC3 (Human ChatGPT Comparison Corpus)</li>
+              <li>GPT-Wiki-Intro Dataset</li>
+              <li>RAID Academic Benchmark</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- PDF Engine Configuration -->
+        <div class="card setting-card">
+          <div class="card-head">
+            <h3>Forensic PDF Generation Engine</h3>
+          </div>
+          <div class="setting-content">
+            <p id="settingsReportLabStatus">Checking ReportLab engine...</p>
+            <div class="code-box">pip install reportlab</div>
+            <p class="setting-desc">ReportLab compiles structured PDF telemetry reports containing analysis IDs, timestamps, and forensic disclaimers.</p>
+          </div>
+        </div>
+
+        <!-- Local Runtime Info -->
+        <div class="card setting-card">
+          <div class="card-head">
+            <h3>Runtime Environment</h3>
+          </div>
+          <div class="setting-content" id="settingsRuntimeContainer">
+            <div class="runtime-item"><span>Framework:</span> <strong>Flask 3.1</strong></div>
+            <div class="runtime-item"><span>Deep Learning:</span> <strong>PyTorch 2.15 (CPU/CUDA)</strong></div>
+            <div class="runtime-item"><span>Computer Vision:</span> <strong>OpenCV 4.9</strong></div>
+            <div class="runtime-item"><span>Database:</span> <strong>SQLite 3 (WAL Mode)</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
