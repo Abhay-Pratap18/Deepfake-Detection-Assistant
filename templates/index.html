@@ -992,3 +992,93 @@
       </div>
     </section>
 
+    <!-- ────────────────────────────────────────────────────────────
+         PAGE 8: ABOUT PROJECT
+         ──────────────────────────────────────────────────────────── -->
+    <section class="app-page" id="page-about">
+      <div class="page-title-banner">
+        <div>
+          <h1>About the Project</h1>
+          <p>University-level AI/ML dissertation project on multi-modal synthetic media forensics.</p>
+        </div>
+      </div>
+
+      <div class="about-cards-grid">
+        <div class="card about-card">
+          <div class="card-head">
+            <h3>Project Overview</h3>
+          </div>
+          <div class="about-content">
+            <h4>Deepfake Detection Assistant</h4>
+            <p>A multi-modal AI platform designed to detect face-swapped videos, deepfake portrait imagery, and AI-generated textual content using deep convolutional neural networks and computational stylometrics.</p>
+            <div class="tech-tag-row">
+              <span class="tech-tag">PyTorch</span>
+              <span class="tech-tag">EfficientNet-B0</span>
+              <span class="tech-tag">OpenCV</span>
+              <span class="tech-tag">Python Flask</span>
+              <span class="tech-tag">SQLite</span>
+              <span class="tech-tag">Chart.js</span>
+              <span class="tech-tag">ReportLab</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card about-card">
+          <div class="card-head">
+            <h3>Detection Pipeline</h3>
+          </div>
+          <div class="pipeline-list">
+            <div class="pipeline-item">
+              <div class="pipe-num">01</div>
+              <div>
+                <strong>Multi-Modal Intake &amp; Validation</strong>
+                <p>Receives video, image, or text payloads with container verification and file-size guardrails.</p>
+              </div>
+            </div>
+            <div class="pipeline-item">
+              <div class="pipe-num">02</div>
+              <div>
+                <strong>OpenCV Temporal &amp; Face Extraction</strong>
+                <p>Samples frames evenly across the timeline and detects facial regions with OpenCV Haar Cascades.</p>
+              </div>
+            </div>
+            <div class="pipeline-item">
+              <div class="pipe-num">03</div>
+              <div>
+                <strong>EfficientNet-B0 Deep Learning Inference</strong>
+                <p>Processes 224×224 normalized face crops to identify facial blending and generative artifacts.</p>
+              </div>
+            </div>
+            <div class="pipeline-item">
+              <div class="pipe-num">04</div>
+              <div>
+                <strong>Aggregation &amp; Forensic PDF Reporting</strong>
+                <p>Averages individual crop scores, flags suspicious timestamps, logs to SQLite, and outputs PDF reports.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card about-card full-span">
+          <div class="card-head">
+            <h3>Academic &amp; Ethical Guardrails</h3>
+          </div>
+          <div class="about-content">
+            <ul class="setting-bullet-list">
+              <li><b>No Fabricated Claims:</b> When neural checkpoints are absent, the application honestly reports that model setup is pending rather than generating synthetic confidence scores.</li>
+              <li><b>Probabilistic Nature:</b> AI media forensic analysis is an aid, not a legally binding certification. Real-world lighting, compression, and unseen generative architectures can influence predictions.</li>
+              <li><b>Local Privacy:</b> Uploaded media files are processed locally within the sandbox and erased immediately after feature extraction.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Chart.js CDN for Analytics -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
