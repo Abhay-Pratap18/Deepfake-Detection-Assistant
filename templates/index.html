@@ -825,3 +825,50 @@
       </div>
     </section>
 
+    <!-- ────────────────────────────────────────────────────────────
+         PAGE 5: DETECTION HISTORY
+         ──────────────────────────────────────────────────────────── -->
+    <section class="app-page" id="page-history">
+      <div class="page-title-banner">
+        <div>
+          <h1>Detection History</h1>
+          <p>Persistent SQLite log of previous forensic evaluations.</p>
+        </div>
+        <div class="banner-actions">
+          <div class="filter-controls">
+            <select class="select-field" id="historyTypeFilter">
+              <option value="">All Modalities</option>
+              <option value="text">Text Only</option>
+              <option value="video">Video Only</option>
+              <option value="image">Image Only</option>
+            </select>
+            <button class="btn-secondary" id="historyRefreshBtn">
+              <span class="btn-icon">↺</span>
+              <span>Refresh Log</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card table-card">
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Modality</th>
+                <th>Target / Input Details</th>
+                <th>Prediction</th>
+                <th>Score</th>
+                <th>Analysis Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody">
+              <tr><td colspan="7" class="table-empty">Loading history records...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
