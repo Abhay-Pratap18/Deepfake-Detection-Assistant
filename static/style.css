@@ -98,3 +98,107 @@ a:hover {
   color: var(--racing-orange-hover);
 }
 
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--powder-blue-light);
+  color: var(--dark-charcoal);
+  padding: 0.15em 0.4em;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--powder-blue-border);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   LEFT NAVIGATION SIDEBAR (Powder Blue: #A8C9C8)
+   ══════════════════════════════════════════════════════════════ */
+.sidebar {
+  width: var(--sidebar-width);
+  background-color: var(--powder-blue);
+  color: var(--dark-charcoal);
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--powder-blue-dark);
+  transition: width 0.25s ease, transform 0.25s ease;
+  user-select: none;
+}
+
+.sidebar-header {
+  height: var(--topbar-height);
+  padding: 0 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(26, 36, 43, 0.1);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.brand-icon {
+  width: 36px;
+  height: 36px;
+  background-color: var(--pure-white);
+  color: var(--racing-orange);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(26, 36, 43, 0.12);
+}
+
+.brand-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.brand-text strong {
+  display: block;
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+  color: var(--dark-charcoal);
+  font-weight: 800;
+}
+
+.brand-text span {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--charcoal-secondary);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.sidebar-collapse-btn {
+  background: rgba(255, 255, 255, 0.4);
+  border: 1px solid rgba(26, 36, 43, 0.12);
+  color: var(--dark-charcoal);
+  border-radius: var(--radius-sm);
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.sidebar-collapse-btn:hover {
+  background: var(--pure-white);
+  color: var(--racing-orange);
+}
+
+.sidebar-collapse-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
