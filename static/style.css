@@ -202,3 +202,178 @@ code {
   height: 16px;
 }
 
+/* Sidebar Navigation Items */
+.sidebar-nav {
+  flex: 1;
+  padding: 1rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  overflow-y: auto;
+}
+
+.nav-section-label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: rgba(26, 36, 43, 0.6);
+  padding: 0.75rem 0.6rem 0.25rem;
+  white-space: nowrap;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius-md);
+  color: var(--dark-charcoal);
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+  position: relative;
+}
+
+.nav-icon {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--charcoal-secondary);
+  transition: color 0.18s ease;
+}
+
+.nav-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.nav-item:hover {
+  background-color: rgba(255, 255, 255, 0.6);
+  color: var(--dark-charcoal);
+}
+
+.nav-item:hover .nav-icon {
+  color: var(--racing-orange);
+}
+
+/* Active navigation item with Racing Orange accent */
+.nav-item.active {
+  background-color: var(--pure-white);
+  color: var(--dark-charcoal);
+  box-shadow: 0 2px 6px rgba(26, 36, 43, 0.08);
+  font-weight: 700;
+}
+
+.nav-item.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 15%;
+  height: 70%;
+  width: 4px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background-color: var(--racing-orange);
+}
+
+.nav-item.active .nav-icon {
+  color: var(--racing-orange);
+}
+
+/* Sidebar Footer */
+.sidebar-footer {
+  padding: 0.9rem;
+  border-top: 1px solid rgba(26, 36, 43, 0.1);
+  background-color: rgba(255, 255, 255, 0.25);
+}
+
+.status-card-compact {
+  background-color: var(--pure-white);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--powder-blue-border);
+}
+
+.status-title {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--charcoal-muted);
+  margin-bottom: 0.4rem;
+}
+
+.engine-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--dark-charcoal);
+  font-weight: 600;
+  margin-top: 0.25rem;
+}
+
+.engine-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #94A3B8;
+  flex-shrink: 0;
+  transition: background 0.3s;
+}
+
+.engine-dot.ready {
+  background-color: #10B981;
+  box-shadow: 0 0 6px #10B981;
+}
+
+.engine-dot.dot-heuristic {
+  background-color: var(--racing-orange);
+}
+
+/* Collapsed Sidebar State */
+.sidebar.collapsed {
+  width: var(--sidebar-collapsed-w);
+}
+
+.sidebar.collapsed .brand-text,
+.sidebar.collapsed .nav-label,
+.sidebar.collapsed .nav-section-label,
+.sidebar.collapsed .status-card-compact {
+  display: none;
+}
+
+.sidebar.collapsed .sidebar-header {
+  justify-content: center;
+  padding: 0;
+}
+
+.sidebar.collapsed .sidebar-collapse-btn {
+  transform: rotate(180deg);
+}
+
+.sidebar.collapsed .nav-item {
+  justify-content: center;
+  padding: 0.75rem 0;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   MAIN WORKSPACE & LAYOUT (Pure White: #FFFFFF)
+   ══════════════════════════════════════════════════════════════ */
+.main-workspace {
+  margin-left: var(--sidebar-width);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: var(--pure-white);
+  transition: margin-left 0.25s ease;
+}
+
+.sidebar.collapsed ~ .main-workspace {
+  margin-left: var(--sidebar-collapsed-w);
+}
+
