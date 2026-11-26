@@ -702,3 +702,119 @@ code {
   margin-top: 0.25rem;
 }
 
+/* Quick Launch Cards */
+.quick-launch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.quick-launch-card {
+  background-color: var(--pure-white);
+  border: 1px solid var(--powder-blue-border);
+  border-radius: var(--radius-lg);
+  padding: 1.4rem;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.quick-launch-card:hover {
+  border-color: var(--racing-orange);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(168, 201, 200, 0.35);
+}
+
+.qlc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.8rem;
+}
+
+.qlc-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--powder-blue-light);
+  color: var(--racing-orange);
+  font-size: 1.3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--powder-blue-border);
+}
+
+.qlc-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  background-color: var(--powder-blue-light);
+  color: var(--dark-charcoal);
+  border: 1px solid var(--powder-blue-border);
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-full);
+}
+
+.quick-launch-card h3 {
+  font-size: 1.15rem;
+  margin-bottom: 0.4rem;
+}
+
+.quick-launch-card p {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--charcoal-secondary);
+  flex: 1;
+}
+
+.qlc-footer {
+  margin-top: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--racing-orange);
+}
+
+.arrow-glyph {
+  font-size: 1.1rem;
+  transition: transform 0.2s ease;
+}
+
+.quick-launch-card:hover .arrow-glyph {
+  transform: translateX(4px);
+}
+
+/* Models Status Grid */
+.models-status-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.status-panel-card {
+  padding: 1.2rem;
+}
+
+.status-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 0.6rem;
+}
+
+.status-ring {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: #CBD5E1;
+  flex-shrink: 0;
+}
+
+.status-ring.ready {
+  background-color: #10B981;
