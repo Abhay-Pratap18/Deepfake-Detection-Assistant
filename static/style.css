@@ -377,3 +377,111 @@ code {
   margin-left: var(--sidebar-collapsed-w);
 }
 
+/* Top bar */
+.topbar {
+  height: var(--topbar-height);
+  background-color: var(--pure-white);
+  border-bottom: 1px solid var(--powder-blue-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow-sm);
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.mobile-menu-toggle {
+  display: none;
+  background: var(--powder-blue-light);
+  border: 1px solid var(--powder-blue-border);
+  color: var(--dark-charcoal);
+  border-radius: var(--radius-sm);
+  width: 34px;
+  height: 34px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+}
+
+.topbar-breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.crumb-root {
+  color: var(--charcoal-muted);
+  font-weight: 500;
+}
+
+.crumb-separator {
+  color: var(--powder-blue);
+  font-weight: 600;
+}
+
+.crumb-current {
+  color: var(--dark-charcoal);
+  font-weight: 700;
+}
+
+.status-badge-live {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: var(--powder-blue-light);
+  border: 1px solid var(--powder-blue-border);
+  border-radius: var(--radius-full);
+  padding: 0.35rem 0.85rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--dark-charcoal);
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--racing-orange);
+  box-shadow: 0 0 6px var(--racing-orange);
+  animation: pulse-ring 2s infinite;
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.95); opacity: 1; }
+  50% { transform: scale(1.15); opacity: 0.6; }
+  100% { transform: scale(0.95); opacity: 1; }
+}
+
+/* Content Container */
+.content-container {
+  padding: 2rem;
+  max-width: 1340px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Page Section visibility */
+.app-page {
+  display: none;
+  animation: fadeIn 0.22s ease-out;
+}
+
+.app-page.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
