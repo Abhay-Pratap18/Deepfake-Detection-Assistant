@@ -1332,3 +1332,149 @@ code {
   color: var(--charcoal-muted);
 }
 
+/* Badges */
+.badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--powder-blue-border);
+  background-color: var(--powder-blue-light);
+  color: var(--dark-charcoal);
+}
+
+.badge.fake {
+  background-color: var(--racing-orange-light);
+  color: var(--racing-orange);
+  border-color: rgba(244, 91, 11, 0.3);
+}
+
+.badge.real {
+  background-color: #ECFDF5;
+  color: #059669;
+  border-color: #A7F3D0;
+}
+
+.badge.inconclusive {
+  background-color: var(--powder-blue-light);
+  color: var(--dark-charcoal);
+  border-color: var(--powder-blue);
+}
+
+/* Empty / Loading States */
+.state-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 3rem 1.5rem;
+  color: var(--charcoal-secondary);
+}
+
+.empty-glyph {
+  font-size: 2.5rem;
+  color: var(--powder-blue);
+  margin-bottom: 0.75rem;
+}
+
+.state-container h4 {
+  font-size: 1.1rem;
+  margin-bottom: 0.4rem;
+}
+
+.state-container p {
+  font-size: 0.85rem;
+  max-width: 36ch;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3.5px solid var(--powder-blue-tint);
+  border-top-color: var(--racing-orange);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-bottom: 1rem;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.error-state {
+  color: var(--racing-orange);
+}
+
+.error-glyph {
+  font-size: 2.5rem;
+  color: var(--racing-orange);
+  margin-bottom: 0.75rem;
+}
+
+.training-hint-box {
+  background-color: var(--powder-blue-light);
+  border: 1px solid var(--powder-blue-border);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  text-align: left;
+  margin-top: 1rem;
+  color: var(--dark-charcoal);
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.training-hint-box ol {
+  padding-left: 1.25rem;
+  margin-top: 0.4rem;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   TABLES & HISTORY STYLES
+   ══════════════════════════════════════════════════════════════ */
+.table-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  text-align: left;
+}
+
+.data-table th {
+  background-color: var(--powder-blue-tint);
+  color: var(--dark-charcoal);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.9rem 1.2rem;
+  border-bottom: 1px solid var(--powder-blue-border);
+}
+
+.data-table td {
+  padding: 0.85rem 1.2rem;
+  border-bottom: 1px solid var(--powder-blue-light);
+  color: var(--dark-charcoal);
+  vertical-align: middle;
+}
+
+.data-table tbody tr:hover td {
+  background-color: var(--powder-blue-light);
+}
+
+.table-empty {
+  text-align: center;
+  color: var(--charcoal-muted);
+  padding: 2.5rem !important;
+}
+
