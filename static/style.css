@@ -1194,3 +1194,141 @@ code {
   margin-top: 0.25rem;
 }
 
+/* Probability Bars Box */
+.probability-bars-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+}
+
+.prob-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.prob-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--dark-charcoal);
+}
+
+.prob-labels strong {
+  font-family: var(--font-mono);
+  color: var(--racing-orange);
+}
+
+.meter-track {
+  width: 100%;
+  height: 10px;
+  background-color: var(--powder-blue-light);
+  border: 1px solid var(--powder-blue-border);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background-color: var(--racing-orange);
+  width: 0%;
+  transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.meter-fill.fill-orange {
+  background-color: var(--racing-orange);
+}
+
+.meter-fill.fill-powder {
+  background-color: var(--powder-blue-dark);
+}
+
+/* Diagnostic Telemetry Grid */
+.telemetry-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.telemetry-cell {
+  background-color: var(--powder-blue-light);
+  border: 1px solid var(--powder-blue-border);
+  border-radius: var(--radius-md);
+  padding: 0.7rem 0.8rem;
+  text-align: center;
+}
+
+.t-label {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--charcoal-muted);
+  margin-bottom: 0.2rem;
+}
+
+.t-val {
+  font-size: 1.05rem;
+  font-family: var(--font-mono);
+  color: var(--dark-charcoal);
+  font-weight: 700;
+}
+
+.section-subhead {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--charcoal-muted);
+  margin: 1rem 0 0.5rem;
+}
+
+.timestamps-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.timestamp-chip {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  background-color: var(--racing-orange-light);
+  color: var(--racing-orange);
+  border: 1px solid rgba(244, 91, 11, 0.3);
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-sm);
+}
+
+.forensic-notice {
+  font-size: 0.78rem;
+  color: var(--charcoal-muted);
+  line-height: 1.5;
+  background-color: var(--powder-blue-light);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.85rem;
+  border-left: 2px solid var(--powder-blue-dark);
+  margin-bottom: 1.2rem;
+}
+
+.card-footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--powder-blue-light);
+}
+
+.aid-tag {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--charcoal-muted);
+}
+
