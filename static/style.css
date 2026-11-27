@@ -962,3 +962,89 @@ code {
   border-radius: var(--radius-sm);
 }
 
+/* Warnings */
+.warnings-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1.2rem;
+}
+
+.warning-row {
+  font-size: 0.8rem;
+  color: var(--charcoal-secondary);
+  background-color: var(--powder-blue-light);
+  border-left: 2.5px solid var(--racing-orange);
+  padding: 0.45rem 0.75rem;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   UPLOAD CARDS (Light Powder Blue: #F0F6F6)
+   ══════════════════════════════════════════════════════════════ */
+.drop-target {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border: 2px dashed var(--powder-blue-dark);
+  background-color: var(--powder-blue-light);
+  border-radius: var(--radius-lg);
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: var(--charcoal-secondary);
+  margin-bottom: 1rem;
+}
+
+.drop-target input {
+  display: none;
+}
+
+.drop-target:hover,
+.drop-target.dragover {
+  background-color: var(--powder-blue-tint);
+  border-color: var(--racing-orange);
+}
+
+.drop-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: var(--pure-white);
+  color: var(--racing-orange);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(168, 201, 200, 0.4);
+}
+
+.drop-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.drop-target strong {
+  font-size: 1rem;
+  color: var(--dark-charcoal);
+}
+
+.drop-hint {
+  font-size: 0.85rem;
+  color: var(--charcoal-secondary);
+}
+
+.link-text {
+  color: var(--racing-orange);
+  font-style: normal;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.drop-limit {
+  font-size: 0.75rem;
+  color: var(--charcoal-muted);
+}
+
