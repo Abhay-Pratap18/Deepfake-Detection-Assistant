@@ -188,3 +188,83 @@ async function loadDashboard() {
   }
 }
 
+// ── TEXT DETECTION MODULE ───────────────────────────────────────────────────
+const textInput = document.getElementById('textInput');
+const charCountLabel = document.getElementById('charCountLabel');
+const wordCountLabel = document.getElementById('wordCountLabel');
+
+if (textInput) {
+  textInput.addEventListener('input', () => {
+    const raw = textInput.value;
+    const chars = raw.length;
+    const words = (raw.match(/\b[A-Za-z0-9'-]+\b/g) || []).length;
+    if (charCountLabel) charCountLabel.textContent = `${chars.toLocaleString()} characters`;
+    if (wordCountLabel) wordCountLabel.textContent = `${words.toLocaleString()} words`;
+  });
+}
+
+// Load sample text
+document.getElementById('textSampleBtn')?.addEventListener('click', () => {
+  if (!textInput) return;
+  textInput.value =
+    "Artificial intelligence has fundamentally transformed the landscape of contemporary technological innovation. " +
+    "Furthermore, large language models demonstrate remarkable capabilities in synthesizing coherent, contextually nuanced discourse. " +
+    "It is important to note that such advancements have significant implications across multiple scientific and commercial industries. " +
+    "Moreover, the continuous integration of neural architectures ensures that computational efficiencies are rigorously maintained. " +
+    "This paradigm shift facilitates the automation of complex reasoning tasks with unprecedented consistency. " +
+    "In conclusion, modern generative frameworks represent a pivotal milestone in algorithmic design, heralding new frontiers for human-machine synergy.";
+  textInput.dispatchEvent(new Event('input'));
+});
+
+// Clear input
+document.getElementById('textClearBtn')?.addEventListener('click', () => {
+  if (textInput) {
+    textInput.value = '';
+    textInput.dispatchEvent(new Event('input'));
+  }
+  showTextState('empty');
+});
+
+// Analyze Text button
+document.getElementById('analyzeTextBtn')?.addEventListener('click', async () => {
+  const text = textInput?.value?.trim();
+  if (!text) {
+    alert('Please enter or paste some text to analyze.');
+    return;
+  }
+
+  showTextState('loading');
+
+  try {
+    const res = await fetch('/api/text/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok || data.error) {
+      alert(data.error || 'Failed to analyze text.');
+      showTextState('empty');
+      return;
+    }
+
+    AppState.textAid = data.analysis_id;
+    renderTextResults(data);
+    showTextState('result');
+  } catch (err) {
+    alert('Connection error. Please ensure the Flask backend is active.');
+    showTextState('empty');
+  }
+});
+
+function renderTextResults(d) {
+  // Classification badge & verdict
+  const badge = document.getElementById('textClassificationBadge');
+  const banner = document.getElementById('textVerdictBanner');
+  const title = document.getElementById('textVerdictTitle');
+  const desc = document.getElementById('textVerdictDesc');
+
+  const isAI = d.classification === 'Likely AI-generated';
+  const isHuman = d.classification === 'Likely Human-written';
