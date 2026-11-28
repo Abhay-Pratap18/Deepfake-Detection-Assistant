@@ -141,3 +141,50 @@ function updateRing(id, isReady) {
   el.classList.toggle('ready', Boolean(isReady));
 }
 
+// ── Dashboard Loader ────────────────────────────────────────────────────────
+async function loadDashboard() {
+  try {
+    const res = await fetch('/api/stats');
+    const data = await res.json();
+
+    setElemText('stat-total', data.total ?? 0);
+    setElemText('stat-text', data.text ?? 0);
+    setElemText('stat-video', data.video ?? 0);
+    setElemText('stat-image', data.image ?? 0);
+
+    const tbody = document.getElementById('dash-recent-body');
+    if (!tbody) return;
+
+    if (!data.recent || data.recent.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" class="table-empty">No analyses performed yet. Use the launchpad above to begin.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = data.recent.map(r => {
+      const isFake = (r.prediction || '').toLowerCase().includes('fake') || (r.prediction || '').toLowerCase().includes('manipulated') || (r.prediction || '').toLowerCase().includes('ai');
+      const badgeClass = isFake ? 'badge fake' : 'badge real';
+      const scoreStr = r.score !== null && r.score !== undefined ? `${Number(r.score).toFixed(1)}%` : '—';
+      const typeStr = (r.type || 'text').toLowerCase();
+
+      return `
+        <tr>
+          <td><span class="modality-pill ${typeStr}">${typeStr.toUpperCase()}</span></td>
+          <td style="max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(r.input_name)}">
+            ${escapeHtml(r.input_name)}
+          </td>
+          <td><span class="${badgeClass}">${escapeHtml(r.prediction || '—')}</span></td>
+          <td><strong style="font-family: var(--font-mono); color: var(--racing-orange);">${scoreStr}</strong></td>
+          <td><small class="text-muted">${escapeHtml(r.created_at)}</small></td>
+          <td>
+            <button class="action-btn-sm" onclick="window.open('/api/report/${encodeURIComponent(r.id)}')">
+              <span>⬇ PDF</span>
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  } catch (err) {
+    console.warn('[Dashboard] Error fetching telemetry:', err);
+  }
+}
+
