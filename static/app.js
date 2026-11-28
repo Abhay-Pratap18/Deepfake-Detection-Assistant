@@ -89,3 +89,55 @@ document.addEventListener('click', e => {
   }
 });
 
+// ── Health Diagnostics on Startup ───────────────────────────────────────────
+async function checkSystemHealth() {
+  try {
+    const res = await fetch('/api/health');
+    const data = await res.json();
+
+    // 1. Sidebar status dots
+    updateDot('sbar-dot-video', data.video_model_ready);
+    updateDot('sbar-dot-image', data.image_model_ready);
+
+    // 2. Dashboard status cards
+    updateRing('msc-video-ring', data.video_model_ready);
+    updateRing('msc-image-ring', data.image_model_ready);
+
+    const vDesc = document.getElementById('msc-video-desc');
+    if (vDesc) {
+      vDesc.textContent = data.video_model_ready
+        ? 'Trained EfficientNet-B0 weights loaded. Temporal frame sampling active.'
+        : 'Checkpoint model/deepfake_efficientnet_b0.pth missing. System is running in safe mode.';
+    }
+
+    const iDesc = document.getElementById('msc-image-desc');
+    if (iDesc) {
+      iDesc.textContent = data.image_model_ready
+        ? 'Facial manipulation weights loaded. Ready for single-frame inference.'
+        : 'Checkpoint missing. Image face-swap classification pending model training.';
+    }
+
+    // 3. Settings tab engine status
+    const rlStatus = document.getElementById('settingsReportLabStatus');
+    if (rlStatus) {
+      rlStatus.innerHTML = data.reportlab_available
+        ? '<b style="color: #10B981;">✓ ReportLab Engine Active</b> — PDF report generation fully operational.'
+        : '<b style="color: #F45B0B;">✗ ReportLab Missing</b> — Install via <code>pip install reportlab</code> to enable PDF export.';
+    }
+  } catch (err) {
+    console.warn('[HealthCheck] Could not reach backend:', err);
+  }
+}
+
+function updateDot(id, isReady) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.toggle('ready', Boolean(isReady));
+}
+
+function updateRing(id, isReady) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.toggle('ready', Boolean(isReady));
+}
+
