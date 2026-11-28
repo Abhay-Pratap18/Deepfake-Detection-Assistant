@@ -1718,3 +1718,70 @@ code {
   color: var(--racing-orange);
   flex-shrink: 0;
 }
+
+.alert-content strong {
+  display: block;
+  font-size: 0.95rem;
+  margin-bottom: 0.25rem;
+  color: var(--dark-charcoal);
+}
+
+.alert-content p {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--charcoal-secondary);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   RESPONSIVE MEDIA QUERIES
+   ══════════════════════════════════════════════════════════════ */
+@media (max-width: 1024px) {
+  .workspace-grid,
+  .analytics-charts-grid,
+  .settings-cards-grid,
+  .about-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  .sidebar {
+    transform: translateX(-100%);
+  }
+
+  .sidebar.mobile-open {
+    transform: translateX(0);
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+  }
+
+  .main-workspace {
+    margin-left: 0 !important;
+  }
+
+  .mobile-menu-toggle {
+    display: flex;
+  }
+
+  .content-container {
+    padding: 1.25rem;
+  }
+
+  .metrics-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 540px) {
+  .metrics-row {
+    grid-template-columns: 1fr;
+  }
+
+  .topbar {
+    padding: 0 1rem;
+  }
+
+  .page-title-banner h1 {
+    font-size: 1.4rem;
+  }
+}
+
