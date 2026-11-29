@@ -633,3 +633,100 @@ function renderImageResults(d) {
   const banner = document.getElementById('imageVerdictBanner');
   const badge = document.getElementById('imageVerdictBadge');
   const title = document.getElementById('imageVerdictTitle');
+  const desc = document.getElementById('imageVerdictDesc');
+  const scoreEl = document.getElementById('imageHeadlineScore');
+
+  if (banner) {
+    banner.className = `verdict-banner ${isManipulated ? 'fake' : isReal ? 'real' : ''}`;
+  }
+
+  const primaryScore = d.primary_score !== undefined ? d.primary_score : (d.ai_generated_likelihood || d.fake_probability || 0);
+  if (scoreEl) scoreEl.textContent = `${primaryScore.toFixed(1)}%`;
+
+  if (badge) {
+    badge.className = `badge ${isManipulated ? 'badge-fake' : isReal ? 'badge-real' : ''}`;
+    badge.textContent = (d.label || 'INCONCLUSIVE').toUpperCase();
+  }
+
+  if (title) title.textContent = (d.label || 'INCONCLUSIVE').toUpperCase();
+  if (desc) {
+    desc.textContent = isManipulated
+      ? 'Dual-model neural analysis detected generative synthesis or facial manipulation cues.'
+      : isReal
+      ? 'Facial structures and full-frame textures exhibit consistent lighting and authentic camera sensor characteristics.'
+      : 'Inconclusive verdict. Scores are near classification boundary; no conclusive manipulation detected.';
+  }
+
+  // Multi-Bar Percentage Telemetry
+  const aiProb = d.ai_generated_likelihood !== undefined ? d.ai_generated_likelihood : 0;
+  const authProb = d.authentic_likelihood !== undefined ? d.authentic_likelihood : Math.max(0, 100 - aiProb);
+
+  setElemText('imageAiGenProbVal', `${aiProb.toFixed(1)}%`);
+  setMeterWidth('imageAiGenMeterFill', aiProb);
+
+  setElemText('imageAuthenticProbVal', `${authProb.toFixed(1)}%`);
+  setMeterWidth('imageAuthenticMeterFill', authProb);
+
+  if (d.face_swap_likelihood !== null && d.face_swap_likelihood !== undefined) {
+    setElemText('imageFaceSwapProbVal', `${d.face_swap_likelihood.toFixed(1)}%`);
+    setMeterWidth('imageFaceSwapMeterFill', d.face_swap_likelihood);
+  } else {
+    setElemText('imageFaceSwapProbVal', 'N/A (No face detected)');
+    setMeterWidth('imageFaceSwapMeterFill', 0);
+  }
+
+  // Telemetry Grid
+  setElemText('i-metric-faces', d.faces_found || 0);
+  setElemText('i-metric-model', d.model_name || 'EfficientNet-B0 Dual Suite');
+
+  // Explanation
+  const expEl = document.getElementById('imageExplanationText');
+  if (expEl) {
+    expEl.textContent = d.explanation || 'Evaluated via dual-model suite separating full-frame generative AI synthesis from facial manipulation.';
+  }
+
+  // Notice
+  const noticeEl = document.getElementById('imageForensicNotice');
+  if (noticeEl) noticeEl.textContent = d.notice || '';
+
+  // Analysis ID tag
+  const aidTag = document.getElementById('imageAidTag');
+  if (aidTag) aidTag.textContent = `Record ID: ${d.analysis_id}`;
+}
+
+function showImageState(state) {
+  const empty = document.getElementById('imageEmptyState');
+  const loading = document.getElementById('imageLoadingState');
+  const results = document.getElementById('imageResultsBody');
+  const error = document.getElementById('imageErrorState');
+
+  empty?.classList.add('hidden');
+  loading?.classList.add('hidden');
+  results?.classList.add('hidden');
+  error?.classList.add('hidden');
+
+  if (state === 'empty') empty?.classList.remove('hidden');
+  if (state === 'loading') loading?.classList.remove('hidden');
+  if (state === 'result') results?.classList.remove('hidden');
+  if (state === 'error') error?.classList.remove('hidden');
+}
+
+function showImageError(data) {
+  showImageState('error');
+  setElemText('imageStateBadge', 'SETUP PENDING');
+
+  const title = document.getElementById('imageErrorTitle');
+  const msg = document.getElementById('imageErrorMessage');
+
+  if (title) title.textContent = data.code === 'MODEL_NOT_READY' ? 'Model Weights Missing' : 'Inspection Issue';
+  if (msg) msg.textContent = data.error || 'Could not analyze image.';
+}
+
+document.getElementById('imageDownloadPdfBtn')?.addEventListener('click', () => {
+  if (AppState.imageAid) {
+    window.open(`/api/report/${encodeURIComponent(AppState.imageAid)}`, '_blank');
+  } else {
+    alert('Please complete an analysis first.');
+  }
+});
+
