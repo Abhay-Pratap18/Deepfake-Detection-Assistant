@@ -438,3 +438,124 @@ function renderVideoResults(d) {
   if (banner) {
     banner.className = `verdict-banner ${isManipulated ? 'fake' : isReal ? 'real' : ''}`;
   }
+
+  const primaryScore = d.primary_score !== undefined ? d.primary_score : (d.manipulated_likelihood || 0);
+  if (scoreEl) scoreEl.textContent = `${primaryScore.toFixed(1)}%`;
+
+  if (badge) {
+    badge.className = `badge ${isManipulated ? 'badge-fake' : isReal ? 'badge-real' : ''}`;
+    badge.textContent = (d.label || 'INCONCLUSIVE').toUpperCase();
+  }
+
+  if (title) title.textContent = (d.label || 'INCONCLUSIVE').toUpperCase();
+  if (desc) {
+    desc.textContent = isManipulated
+      ? 'Temporal consensus analysis detected multi-frame facial synthesis and boundary blending artifacts.'
+      : isReal
+      ? 'Facial features and temporal boundaries exhibit natural biological consistency across sampled frames.'
+      : 'Inconclusive verdict. Scores are near decision boundary; no definitive tampering detected.';
+  }
+
+  // Multi-Bar Percentage Telemetry
+  const manipProb = d.manipulated_likelihood || 0;
+  const authProb = d.authentic_likelihood !== undefined ? d.authentic_likelihood : Math.max(0, 100 - manipProb);
+  const faceProb = d.face_swap_likelihood !== undefined ? d.face_swap_likelihood : manipProb;
+
+  setElemText('videoManipulatedProbVal', `${manipProb.toFixed(1)}%`);
+  setMeterWidth('videoManipulatedMeterFill', manipProb);
+
+  setElemText('videoAuthenticProbVal', `${authProb.toFixed(1)}%`);
+  setMeterWidth('videoAuthenticMeterFill', authProb);
+
+  setElemText('videoFaceSwapProbVal', `${faceProb.toFixed(1)}%`);
+  setMeterWidth('videoFaceSwapMeterFill', faceProb);
+
+  // Telemetry Grid
+  setElemText('v-metric-frames', d.frames_analysed || 0);
+  setElemText('v-metric-faces', d.face_crops_analysed || 0);
+  setElemText('v-metric-duration', `${d.duration_seconds || 0}s`);
+  setElemText('v-metric-model', d.model_name || 'EfficientNet-B0 (Face-Swap Specialist)');
+
+  // Suspicious timestamps
+  const tsContainer = document.getElementById('videoTimestampsContainer');
+  if (tsContainer) {
+    if (d.suspicious_timestamps && d.suspicious_timestamps.length > 0) {
+      tsContainer.innerHTML = d.suspicious_timestamps
+        .map(t => `<span class="timestamp-chip">⏱ ${escapeHtml(t)}</span>`)
+        .join('');
+    } else {
+      tsContainer.innerHTML = '<span class="text-muted">None detected. Facial features appear consistent across sampled frames.</span>';
+    }
+  }
+
+  // Frame-by-Frame Timeline Table
+  const timelineBody = document.getElementById('videoTimelineTableBody');
+  if (timelineBody) {
+    if (d.frame_timeline && d.frame_timeline.length > 0) {
+      timelineBody.innerHTML = d.frame_timeline.map(f => `
+        <tr>
+          <td>#${f.frame_number !== undefined ? f.frame_number : 0}</td>
+          <td><code>${escapeHtml(f.timestamp || '00:00')}</code></td>
+          <td>${f.faces || 0}</td>
+          <td><strong>${(f.fake_probability || 0).toFixed(1)}%</strong></td>
+          <td><span class="${f.suspicious ? 'timeline-badge-suspicious' : 'timeline-badge-normal'}">${f.suspicious ? 'Suspicious' : 'Normal'}</span></td>
+        </tr>
+      `).join('');
+    } else {
+      timelineBody.innerHTML = '<tr><td colspan="5" class="text-muted">No frame samples available.</td></tr>';
+    }
+  }
+
+  // Explanation
+  const expEl = document.getElementById('videoExplanationText');
+  if (expEl) expEl.textContent = d.explanation || 'Justified consensus aggregation applied across sampled frames.';
+
+  // Notice
+  const noticeEl = document.getElementById('videoForensicNotice');
+  if (noticeEl) noticeEl.textContent = d.notice || '';
+
+  // Analysis ID tag
+  const aidTag = document.getElementById('videoAidTag');
+  if (aidTag) aidTag.textContent = `Record ID: ${d.analysis_id}`;
+}
+
+function showVideoState(state) {
+  const empty = document.getElementById('videoEmptyState');
+  const loading = document.getElementById('videoLoadingState');
+  const results = document.getElementById('videoResultsBody');
+  const error = document.getElementById('videoErrorState');
+
+  empty?.classList.add('hidden');
+  loading?.classList.add('hidden');
+  results?.classList.add('hidden');
+  error?.classList.add('hidden');
+
+  if (state === 'empty') empty?.classList.remove('hidden');
+  if (state === 'loading') loading?.classList.remove('hidden');
+  if (state === 'result') results?.classList.remove('hidden');
+  if (state === 'error') error?.classList.remove('hidden');
+}
+
+function showVideoError(data) {
+  showVideoState('error');
+  setElemText('videoStateBadge', 'SETUP PENDING');
+
+  const title = document.getElementById('videoErrorTitle');
+  const msg = document.getElementById('videoErrorMessage');
+  const hint = document.getElementById('videoTrainHintBox');
+
+  const isNotReady = data.code === 'MODEL_NOT_READY';
+
+  if (title) title.textContent = isNotReady ? 'AI Deepfake Model Not Trained' : 'Analysis Failed';
+  if (msg) msg.textContent = data.error || 'Video analysis encountered an error.';
+  if (hint) hint.classList.toggle('hidden', !isNotReady);
+}
+
+document.getElementById('videoDownloadPdfBtn')?.addEventListener('click', () => {
+  if (AppState.videoAid) {
+    window.open(`/api/report/${encodeURIComponent(AppState.videoAid)}`, '_blank');
+  } else {
+    alert('Please complete an analysis first.');
+  }
+});
+
