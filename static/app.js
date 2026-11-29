@@ -559,3 +559,77 @@ document.getElementById('videoDownloadPdfBtn')?.addEventListener('click', () => 
   }
 });
 
+// ── IMAGE DETECTION MODULE ──────────────────────────────────────────────────
+let selectedImageFile = null;
+
+setupDragDropUploader({
+  inputElId: 'imageFileInput',
+  dropTargetId: 'imageDropTarget',
+  fileRowId: 'imageSelectedFileRow',
+  badgeId: 'imageFileBadge',
+  nameId: 'imageFileName',
+  sizeId: 'imageFileSize',
+  actionBtnId: 'analyzeImageBtn',
+  allowedExts: ['jpg', 'jpeg', 'png', 'webp'],
+  maxBytes: 20 * 1024 * 1024,
+  onFileSelected: file => {
+    selectedImageFile = file;
+    const previewWrap = document.getElementById('imagePreviewBox');
+    const imgEl = document.getElementById('imagePreviewElement');
+    if (previewWrap && imgEl) {
+      imgEl.src = URL.createObjectURL(file);
+      previewWrap.classList.remove('hidden');
+    }
+  },
+});
+
+document.getElementById('imageClearFileBtn')?.addEventListener('click', () => {
+  selectedImageFile = null;
+  resetUploadView('imageFileInput', 'imageDropTarget', 'imageSelectedFileRow', 'analyzeImageBtn');
+  const previewWrap = document.getElementById('imagePreviewBox');
+  const imgEl = document.getElementById('imagePreviewElement');
+  if (previewWrap && imgEl) {
+    imgEl.src = '';
+    previewWrap.classList.add('hidden');
+  }
+  showImageState('empty');
+});
+
+document.getElementById('analyzeImageBtn')?.addEventListener('click', async () => {
+  if (!selectedImageFile) return;
+
+  showImageState('loading');
+  setElemText('imageStateBadge', 'SCANNING');
+
+  const formData = new FormData();
+  formData.append('image', selectedImageFile);
+
+  try {
+    const res = await fetch('/api/image/analyze', {
+      method: 'POST',
+      body: formData,
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      showImageError(data);
+      return;
+    }
+
+    AppState.imageAid = data.analysis_id;
+    renderImageResults(data);
+    showImageState('result');
+    setElemText('imageStateBadge', 'VERIFIED');
+  } catch (err) {
+    showImageError({ error: 'Connection failure. Flask server may be offline.' });
+  }
+});
+
+function renderImageResults(d) {
+  const isManipulated = d.label === 'Likely Face Manipulated' || d.label === 'Likely Manipulated' || d.label === 'Likely AI-generated';
+  const isReal = d.label === 'Likely Authentic' || d.label === 'Likely Real';
+
+  const banner = document.getElementById('imageVerdictBanner');
+  const badge = document.getElementById('imageVerdictBadge');
+  const title = document.getElementById('imageVerdictTitle');
