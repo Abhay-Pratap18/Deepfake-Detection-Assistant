@@ -268,3 +268,93 @@ function renderTextResults(d) {
 
   const isAI = d.classification === 'Likely AI-generated';
   const isHuman = d.classification === 'Likely Human-written';
+
+  if (badge) {
+    badge.textContent = d.classification.toUpperCase();
+    badge.className = `badge ${isAI ? 'fake' : isHuman ? 'real' : 'inconclusive'}`;
+  }
+
+  if (banner) {
+    banner.className = `verdict-banner ${isAI ? 'fake' : isHuman ? 'real' : ''}`;
+  }
+
+  if (title) title.textContent = (d.classification || 'INCONCLUSIVE').toUpperCase();
+  if (desc) {
+    desc.textContent = isAI
+      ? 'The text exhibits high structural uniformity, predictable token transitions, and typical LLM phrasing.'
+      : isHuman
+      ? 'The text exhibits natural burstiness in sentence length and varied lexical diversity characteristic of human authors.'
+      : 'Stylometric indicators are balanced or the text is too short for definitive classification.';
+  }
+
+  // Probability meters
+  const aiPct = d.ai_probability || 0;
+  const humanPct = d.human_probability || 0;
+
+  setElemText('aiPctVal', `${aiPct.toFixed(1)}%`);
+  setElemText('humanPctVal', `${humanPct.toFixed(1)}%`);
+
+  setMeterWidth('aiMeterFill', aiPct);
+  setMeterWidth('humanMeterFill', humanPct);
+
+  // Telemetry
+  setElemText('t-words', d.word_count);
+  setElemText('t-sents', d.sentence_count);
+  setElemText('t-avglen', `${d.avg_sentence_length} w/s`);
+  setElemText('t-burst', d.burstiness_score);
+  setElemText('t-ttr', d.lexical_diversity);
+  setElemText('t-conf', d.confidence_level);
+
+  // Sentence-level breakdown
+  const sList = document.getElementById('sentenceHighlightsList');
+  if (sList && d.sentences) {
+    sList.innerHTML = d.sentences.map(s => {
+      const isSusp = s.is_suspicious || s.ai_score >= 0.55;
+      const flagsHtml = (s.flags && s.flags.length)
+        ? `<div class="sentence-flags-list">${s.flags.map(f => `<span class="flag-badge">${escapeHtml(f)}</span>`).join('')}</div>`
+        : '';
+
+      return `
+        <div class="sentence-item ${isSusp ? 'flagged' : ''}">
+          <span class="sentence-score-tag">AI Likelihood: ${(s.ai_score * 100).toFixed(0)}%</span>
+          <div>${escapeHtml(s.text)}</div>
+          ${flagsHtml}
+        </div>
+      `;
+    }).join('');
+  }
+
+  // Warnings
+  const wBox = document.getElementById('textWarningsContainer');
+  if (wBox && d.warnings) {
+    wBox.innerHTML = d.warnings.map(w => `<div class="warning-row">${escapeHtml(w)}</div>`).join('');
+  }
+
+  // Analysis ID tag
+  const aidTag = document.getElementById('textAidTag');
+  if (aidTag) aidTag.textContent = `Record ID: ${d.analysis_id}`;
+}
+
+function showTextState(state) {
+  const empty = document.getElementById('textEmptyState');
+  const loading = document.getElementById('textLoadingState');
+  const results = document.getElementById('textResultsBody');
+
+  empty?.classList.add('hidden');
+  loading?.classList.add('hidden');
+  results?.classList.add('hidden');
+
+  if (state === 'empty') empty?.classList.remove('hidden');
+  if (state === 'loading') loading?.classList.remove('hidden');
+  if (state === 'result') results?.classList.remove('hidden');
+}
+
+// Download PDF button for Text
+document.getElementById('textDownloadPdfBtn')?.addEventListener('click', () => {
+  if (AppState.textAid) {
+    window.open(`/api/report/${encodeURIComponent(AppState.textAid)}`, '_blank');
+  } else {
+    alert('Please complete an analysis first.');
+  }
+});
+
