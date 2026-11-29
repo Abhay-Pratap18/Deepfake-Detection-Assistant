@@ -730,3 +730,75 @@ document.getElementById('imageDownloadPdfBtn')?.addEventListener('click', () => 
   }
 });
 
+// ── DETECTION HISTORY MODULE ────────────────────────────────────────────────
+async function loadHistory() {
+  const tbody = document.getElementById('historyTableBody');
+  if (!tbody) return;
+
+  tbody.innerHTML = '<tr><td colspan="7" class="table-empty">Loading history records...</td></tr>';
+
+  try {
+    const filter = document.getElementById('historyTypeFilter')?.value || '';
+    const url = filter ? `/api/history?type=${encodeURIComponent(filter)}` : '/api/history';
+
+    const res = await fetch(url);
+    const records = await res.json();
+
+    if (!records || records.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" class="table-empty">No matching analysis records found in database.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = records.map(r => {
+      const isFake = (r.prediction || '').toLowerCase().includes('fake') || (r.prediction || '').toLowerCase().includes('manipulated') || (r.prediction || '').toLowerCase().includes('ai');
+      const badgeClass = isFake ? 'badge fake' : 'badge real';
+      const scoreStr = r.score !== null && r.score !== undefined ? `${Number(r.score).toFixed(1)}%` : '—';
+      const typeStr = (r.type || 'text').toLowerCase();
+
+      return `
+        <tr>
+          <td><code style="font-weight: 700; color: var(--dark-charcoal);">${escapeHtml(r.id)}</code></td>
+          <td><span class="modality-pill ${typeStr}">${typeStr.toUpperCase()}</span></td>
+          <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(r.input_name)}">
+            ${escapeHtml(r.input_name)}
+          </td>
+          <td><span class="${badgeClass}">${escapeHtml(r.prediction || '—')}</span></td>
+          <td><strong style="font-family: var(--font-mono); color: var(--racing-orange);">${scoreStr}</strong></td>
+          <td><small class="text-muted">${escapeHtml(r.created_at)}</small></td>
+          <td>
+            <div class="table-actions-cell">
+              <button class="action-btn-sm" onclick="window.open('/api/report/${encodeURIComponent(r.id)}')">
+                <span>⬇ PDF</span>
+              </button>
+              <button class="action-btn-sm delete-btn" onclick="deleteHistoryRecord('${encodeURIComponent(r.id)}')">
+                <span>🗑 Delete</span>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  } catch (err) {
+    tbody.innerHTML = '<tr><td colspan="7" class="table-empty">Failed to load records from SQLite database.</td></tr>';
+  }
+}
+
+async function deleteHistoryRecord(aid) {
+  if (!confirm(`Are you sure you want to delete analysis record ${aid}?`)) return;
+
+  try {
+    const res = await fetch(`/api/history/${encodeURIComponent(aid)}`, { method: 'DELETE' });
+    if (res.ok) {
+      loadHistory();
+      loadDashboard();
+    } else {
+      alert('Could not delete record.');
+    }
+  } catch (err) {
+    alert('Connection failure.');
+  }
+}
+
+document.getElementById('historyRefreshBtn')?.addEventListener('click', loadHistory);
+document.getElementById('historyTypeFilter')?.addEventListener('change', loadHistory);
+
