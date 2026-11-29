@@ -358,3 +358,83 @@ document.getElementById('textDownloadPdfBtn')?.addEventListener('click', () => {
   }
 });
 
+// ── VIDEO DETECTION MODULE ──────────────────────────────────────────────────
+let selectedVideoFile = null;
+
+setupDragDropUploader({
+  inputElId: 'videoFileInput',
+  dropTargetId: 'videoDropTarget',
+  fileRowId: 'videoSelectedFileRow',
+  badgeId: 'videoFileBadge',
+  nameId: 'videoFileName',
+  sizeId: 'videoFileSize',
+  actionBtnId: 'analyzeVideoBtn',
+  allowedExts: ['mp4', 'mov', 'avi', 'mkv', 'webm'],
+  maxBytes: 100 * 1024 * 1024,
+  onFileSelected: file => {
+    selectedVideoFile = file;
+    const previewWrap = document.getElementById('videoPreviewBox');
+    const player = document.getElementById('videoPreviewElement');
+    if (previewWrap && player) {
+      player.src = URL.createObjectURL(file);
+      previewWrap.classList.remove('hidden');
+    }
+  },
+});
+
+document.getElementById('videoClearFileBtn')?.addEventListener('click', () => {
+  selectedVideoFile = null;
+  resetUploadView('videoFileInput', 'videoDropTarget', 'videoSelectedFileRow', 'analyzeVideoBtn');
+  const previewWrap = document.getElementById('videoPreviewBox');
+  const player = document.getElementById('videoPreviewElement');
+  if (previewWrap && player) {
+    player.src = '';
+    previewWrap.classList.add('hidden');
+  }
+  showVideoState('empty');
+});
+
+document.getElementById('analyzeVideoBtn')?.addEventListener('click', async () => {
+  if (!selectedVideoFile) return;
+
+  showVideoState('loading');
+  setElemText('videoStateBadge', 'SCANNING');
+
+  const formData = new FormData();
+  formData.append('video', selectedVideoFile);
+
+  try {
+    const res = await fetch('/api/video/analyze', {
+      method: 'POST',
+      body: formData,
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      showVideoError(data);
+      return;
+    }
+
+    AppState.videoAid = data.analysis_id;
+    renderVideoResults(data);
+    showVideoState('result');
+    setElemText('videoStateBadge', 'VERIFIED');
+  } catch (err) {
+    showVideoError({ error: 'Connection failure. Flask server may be restarting or offline.' });
+  }
+});
+
+function renderVideoResults(d) {
+  const isManipulated = d.label === 'Likely Manipulated' || d.label === 'Potential Deepfake';
+  const isReal = d.label === 'Likely Authentic' || d.label === 'Likely Real';
+
+  const banner = document.getElementById('videoVerdictBanner');
+  const badge = document.getElementById('videoVerdictBadge');
+  const title = document.getElementById('videoVerdictTitle');
+  const desc = document.getElementById('videoVerdictDesc');
+  const scoreEl = document.getElementById('videoHeadlineScore');
+
+  if (banner) {
+    banner.className = `verdict-banner ${isManipulated ? 'fake' : isReal ? 'real' : ''}`;
+  }
