@@ -905,3 +905,46 @@ function renderChart(canvasId, type, chartData, extraOpts = {}) {
   });
 }
 
+// ── SETTINGS MODULE ─────────────────────────────────────────────────────────
+function loadSettings() {
+  checkSystemHealth();
+}
+
+// ── UTILITY HELPERS ─────────────────────────────────────────────────────────
+function setElemText(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val ?? '—';
+}
+
+function setMeterWidth(id, pct) {
+  const el = document.getElementById(id);
+  if (el) el.style.width = `${Math.min(100, Math.max(0, pct || 0))}%`;
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.appendChild(document.createTextNode(String(str ?? '')));
+  return div.innerHTML;
+}
+
+function formatBytes(bytes) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1048576) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${(bytes / 1048576).toFixed(1)} MB`;
+}
+
+// Generic Drag & Drop File Intake Setup
+function setupDragDropUploader(cfg) {
+  const inputEl = document.getElementById(cfg.inputElId);
+  const dropTarget = document.getElementById(cfg.dropTargetId);
+  const actionBtn = document.getElementById(cfg.actionBtnId);
+
+  function processFile(file) {
+    if (!file) return;
+    const ext = file.name.split('.').pop().toLowerCase();
+    if (!cfg.allowedExts.includes(ext)) {
+      alert(`Unsupported file format. Please upload one of: ${cfg.allowedExts.join(', ')}`);
+      return;
+    }
+    if (file.size > cfg.maxBytes) {
+      alert(`File exceeds maximum size of ${formatBytes(cfg.maxBytes)}.`);
