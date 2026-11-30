@@ -802,3 +802,54 @@ async function deleteHistoryRecord(aid) {
 document.getElementById('historyRefreshBtn')?.addEventListener('click', loadHistory);
 document.getElementById('historyTypeFilter')?.addEventListener('change', loadHistory);
 
+// ── ANALYTICS MODULE (Chart.js with reference palette) ──────────────────────
+async function loadAnalytics() {
+  try {
+    const res = await fetch('/api/stats');
+    const data = await res.json();
+
+    // Chart 1: Modality Distribution
+    renderChart('chartModalityCanvas', 'doughnut', {
+      labels: ['Text AI', 'Video Deepfake', 'Image Forensics'],
+      datasets: [{
+        data: [data.text || 0, data.video || 0, data.image || 0],
+        backgroundColor: ['#A8C9C8', '#F45B0B', '#1A242B'],
+        borderWidth: 2,
+        borderColor: '#FFFFFF',
+      }],
+    });
+
+    // Chart 2: Video Classification Ratio
+    renderChart('chartVideoRatioCanvas', 'doughnut', {
+      labels: ['Likely Real', 'Likely Manipulated'],
+      datasets: [{
+        data: [data.video_real || 0, data.video_fake || 0],
+        backgroundColor: ['#A8C9C8', '#F45B0B'],
+        borderWidth: 2,
+        borderColor: '#FFFFFF',
+      }],
+    });
+
+    // Chart 3: Text AI vs Human
+    renderChart('chartTextRatioCanvas', 'doughnut', {
+      labels: ['Human Authored', 'AI Synthesized'],
+      datasets: [{
+        data: [data.text_human || 0, data.text_ai || 0],
+        backgroundColor: ['#A8C9C8', '#F45B0B'],
+        borderWidth: 2,
+        borderColor: '#FFFFFF',
+      }],
+    });
+
+    // Chart 4: Recent Score Activity Trend
+    if (data.recent && data.recent.length > 0) {
+      const labels = data.recent.slice().reverse().map(r => r.type.toUpperCase());
+      const scores = data.recent.slice().reverse().map(r => (r.score !== null && r.score !== undefined ? Number(r.score) : 0));
+
+      renderChart('chartRecentTrendCanvas', 'bar', {
+        labels,
+        datasets: [{
+          label: 'Confidence / Likelihood Score (%)',
+          data: scores,
+          backgroundColor: '#F45B0B',
+          borderRadius: 6,
