@@ -987,3 +987,10 @@ function resetUploadView(inputId, dropId, rowId, btnId) {
   const btn = document.getElementById(btnId);
   if (btn) btn.disabled = true;
 }
+
+// ── INITIALIZATION ──────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  checkSystemHealth();
+  loadDashboard();
+  navigateTo('dashboard');
+});
