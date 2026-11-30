@@ -948,3 +948,42 @@ function setupDragDropUploader(cfg) {
     }
     if (file.size > cfg.maxBytes) {
       alert(`File exceeds maximum size of ${formatBytes(cfg.maxBytes)}.`);
+      return;
+    }
+
+    // Toggle view elements
+    dropTarget?.classList.add('hidden');
+    document.getElementById(cfg.fileRowId)?.classList.remove('hidden');
+
+    setElemText(cfg.badgeId, ext.toUpperCase());
+    setElemText(cfg.nameId, file.name);
+    setElemText(cfg.sizeId, formatBytes(file.size));
+
+    if (actionBtn) actionBtn.disabled = false;
+    cfg.onFileSelected(file);
+  }
+
+  inputEl?.addEventListener('change', () => {
+    if (inputEl.files && inputEl.files[0]) processFile(inputEl.files[0]);
+  });
+
+  dropTarget?.addEventListener('dragenter', e => { e.preventDefault(); dropTarget.classList.add('dragover'); });
+  dropTarget?.addEventListener('dragover', e => { e.preventDefault(); dropTarget.classList.add('dragover'); });
+  dropTarget?.addEventListener('dragleave', () => dropTarget.classList.remove('dragover'));
+  dropTarget?.addEventListener('drop', e => {
+    e.preventDefault();
+    dropTarget.classList.remove('dragover');
+    if (e.dataTransfer?.files && e.dataTransfer.files[0]) {
+      processFile(e.dataTransfer.files[0]);
+    }
+  });
+}
+
+function resetUploadView(inputId, dropId, rowId, btnId) {
+  const inp = document.getElementById(inputId);
+  if (inp) inp.value = '';
+  document.getElementById(rowId)?.classList.add('hidden');
+  document.getElementById(dropId)?.classList.remove('hidden');
+  const btn = document.getElementById(btnId);
+  if (btn) btn.disabled = true;
+}
