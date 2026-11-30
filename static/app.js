@@ -853,3 +853,55 @@ async function loadAnalytics() {
           data: scores,
           backgroundColor: '#F45B0B',
           borderRadius: 6,
+        }],
+      }, {
+        scales: {
+          y: {
+            beginAtZero: true,
+            max: 100,
+            ticks: { color: '#6C7D88' },
+            grid: { color: '#EBF4F4' },
+          },
+          x: {
+            ticks: { color: '#6C7D88' },
+            grid: { display: false },
+          },
+        },
+      });
+    }
+  } catch (err) {
+    console.warn('[Analytics] Failed to compile charts:', err);
+  }
+}
+
+function renderChart(canvasId, type, chartData, extraOpts = {}) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas || typeof Chart === 'undefined') return;
+
+  if (AppState.charts[canvasId]) {
+    AppState.charts[canvasId].destroy();
+  }
+
+  const baseOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        position: 'bottom',
+        labels: {
+          color: '#1A242B',
+          font: { family: "'Plus Jakarta Sans', sans-serif", weight: '600', size: 11 },
+          padding: 14,
+        },
+      },
+    },
+    ...extraOpts,
+  };
+
+  AppState.charts[canvasId] = new Chart(canvas, {
+    type,
+    data: chartData,
+    options: baseOptions,
+  });
+}
+
