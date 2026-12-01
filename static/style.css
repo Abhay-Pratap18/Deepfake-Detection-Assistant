@@ -1785,3 +1785,66 @@ code {
   }
 }
 
+/* ── Updated Result System: Multi-Bar Telemetry & Forensic Timelines ── */
+.verdict-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.verdict-score-large {
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--racing-orange);
+  letter-spacing: -0.02em;
+}
+
+.verdict-banner.real .verdict-score-large {
+  color: #2e7d32;
+}
+
+.verdict-banner.fake .verdict-score-large {
+  color: var(--racing-orange);
+}
+
+.meter-orange {
+  background: linear-gradient(90deg, #F45B0B 0%, #DC4F06 100%) !important;
+}
+
+.meter-blue {
+  background: linear-gradient(90deg, #A8C9C8 0%, #7FA7A5 100%) !important;
+}
+
+.t-val-small {
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+  color: var(--dark-charcoal) !important;
+  word-break: break-word;
+}
+
+.analysis-explanation-card {
+  background: #F9FCFC;
+  border: 1px solid var(--powder-blue-border);
+  border-left: 4px solid var(--powder-blue);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+  margin: 1rem 0;
+}
+
+.explanation-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--dark-charcoal);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.35rem;
+}
+
+.explanation-body {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #37474F;
+  margin: 0;
+}
