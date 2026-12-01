@@ -308,3 +308,60 @@ def api_delete_history(aid: str):
     return jsonify({"error": f"Record with ID '{aid}' was not found."}), 404
 
 
+# ── PDF Report Generation ────────────────────────────────────────────────────
+
+@app.get("/api/report/<aid>")
+def api_download_report(aid: str):
+    """Generate and stream a publication-grade PDF analysis report."""
+    record = get_analysis_by_id(aid)
+    if not record:
+        return jsonify({"error": f"Analysis with ID '{aid}' not found."}), 404
+
+    if not REPORTLAB_AVAILABLE:
+        return jsonify({
+            "error": "PDF report generation engine is unavailable. Install reportlab using 'pip install reportlab'."
+        }), 503
+
+    pdf_bytes = generate_pdf(record)
+    if not pdf_bytes:
+        return jsonify({"error": "Failed to compile PDF document."}), 500
+
+    return send_file(
+        io.BytesIO(pdf_bytes),
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name=f"Deepfake_Report_{aid}.pdf",
+    )
+
+
+# ── Error Handlers ───────────────────────────────────────────────────────────
+
+@app.errorhandler(413)
+def error_payload_too_large(_):
+    return jsonify({"error": "Uploaded payload is too large. Maximum file size is 100 MB."}), 413
+
+
+@app.errorhandler(404)
+def error_not_found(_):
+    if request.path.startswith("/api/"):
+        return jsonify({"error": "API route not found."}), 404
+    return render_template(
+        "index.html",
+        video_model_ready=video_detector.is_ready,
+        image_model_ready=image_detector.is_ready,
+    ), 404
+
+
+# ── Main Entrypoint ──────────────────────────────────────────────────────────
+
+if __name__ == "__main__":
+    print("=" * 64)
+    print("  Deepfake Detection Assistant — Multi-Modal AI Suite")
+    print("  University Academic Project")
+    print(f"  Video Detection (EfficientNet-B0) : {'Ready' if video_detector.is_ready else 'Pending Checkpoint'}")
+    print(f"  Image Detection (EfficientNet-B0) : {'Ready' if image_detector.is_ready else 'Pending Checkpoint'}")
+    print(f"  Text Detection (Linguistic Stylometry): Active")
+    print(f"  PDF Report Generator (ReportLab)  : {'Installed' if REPORTLAB_AVAILABLE else 'Missing'}")
+    print("  Local Dashboard                   : http://127.0.0.1:5000")
+    print("=" * 64)
+    app.run(host="127.0.0.1", port=5000, debug=True)
