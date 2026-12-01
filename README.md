@@ -92,3 +92,17 @@ data/                  Dataset goes here
 uploads/               Temporary uploads (removed after each request)
 ```
 
+## Troubleshooting
+
+- **`No module named cv2`**: activate `.venv`, then run `pip install -r requirements.txt`.
+- **PyTorch / torchvision installation problem**: use the official PyTorch install selector for your operating system and hardware, then install the remaining requirements.
+- **Model not ready**: the checkpoint is missing. Prepare the dataset, fix the class mapping, and train the model.
+- **No clear face detected**: use a video with a visible, front-facing face and adequate resolution.
+- **Poor predictions**: check data quality, class balance, duplicate/source-video leakage, and evaluate on an independent test dataset. Do not rely on training accuracy alone.
+
+## Safety and limitations
+
+- This app is an educational prototype, not a forensic certification tool.
+- A high confidence score does not guarantee correctness.
+- Never use the output alone to accuse someone or make a high-impact decision.
+- Keep model and dataset licences, consent, and privacy requirements in mind.
